@@ -88,7 +88,13 @@
 
     // 元素弹一下
     bounce: function (el) {
-      if (!el || !el.animate || reduce) return;
+      if (!el) return;
+      if (el.classList.contains('hot')) {
+        el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping');
+        clearTimeout(el._ping); el._ping = setTimeout(function () { el.classList.remove('ping'); }, 650);
+        return;
+      }
+      if (!el.animate || reduce) return;
       el.animate([{ scale: '1' }, { scale: '1.12 .9' }, { scale: '.95 1.06' }, { scale: '1' }],
         { duration: 420, easing: 'ease-out' });
     }

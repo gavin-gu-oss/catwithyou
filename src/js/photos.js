@@ -91,7 +91,7 @@
       if (!silent) {
         CWY.toast('📷 新的成长抓拍：' + got[0].title + '（在照片墙）');
         audio.play('sparkle');
-        $('tab-wall').classList.add('new');
+        
       }
       if (!$('wall').hidden) renderWall();
     }
@@ -141,7 +141,7 @@
     check(true);
     renderWall();
     $('wall').hidden = false;
-    $('tab-wall').classList.remove('new');
+    
     audio.play('tap');
   }
 
@@ -325,7 +325,7 @@
   }
 
   // ---------- 事件 ----------
-  $('tab-wall').addEventListener('click', openWall);
+  
   $('wall-close').addEventListener('click', function () { $('wall').hidden = true; });
   $('photo-grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-photo]');
@@ -358,7 +358,7 @@
     if (ok) { CWY.game.render(); renderWall(); CWY.toast('存档恢复成功，欢迎回来'); audio.play('levelup'); }
     else CWY.toast('存档码好像不对，检查一下有没有抄错');
   });
-  $('tab-checkin').addEventListener('click', function () {
+  CWY.showCheckin = (function () {
     var s = S();
     $('modal-kicker').textContent = '每日打卡';
     $('modal-title').textContent = '已连续陪伴 ' + s.streak + ' 天';

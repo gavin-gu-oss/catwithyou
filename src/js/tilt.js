@@ -47,7 +47,7 @@
   window.CWY = window.CWY || {};
   window.CWY.tilt = state;
   window.CWY.toast = function (m) { toast(m); };
-  var room = $('room'), rig = $('rig'), stage = $('stage');
+  var room = $('room'), stage = $('stage');
   var mice = Array.prototype.slice.call(document.querySelectorAll('.mouse'));
   var swing = { a: 0, v: 0 };
 
@@ -237,8 +237,8 @@
     var ny = (cfg.invertY ? -1 : 1) * state.cur.y;
     var B = cfg.baseB - nx * cfg.turn;
     var A = cfg.baseA + ny * cfg.turn * 0.55;
-    room.style.setProperty('--A', A.toFixed(2) + 'deg');
-    room.style.setProperty('--B', B.toFixed(2) + 'deg');
+    (room.parentNode).style.setProperty('--A', A.toFixed(2) + 'deg');
+    (room.parentNode).style.setProperty('--B', B.toFixed(2) + 'deg');
 
     // 猫抓柱上的吊坠老鼠：阻尼弹簧摆，跟随左右倾斜
     var goal = nx * 28;
@@ -309,14 +309,6 @@
     $('turn').value = 7; $('o-turn').textContent = '7';
   }
 
-  // 小屋按舞台大小缩放（设计基准：投影宽约 360px、高约 430px）
-  function fit() {
-    var r = stage.getBoundingClientRect();
-    var s = Math.min(r.width / 330, r.height / 370);
-    rig.style.setProperty('--s', Math.max(0.6, Math.min(s, 1.6)).toFixed(3));
-  }
-  window.addEventListener('resize', fit);
-  fit();
 
   // ---------- 启动 ----------
   function showGate() {

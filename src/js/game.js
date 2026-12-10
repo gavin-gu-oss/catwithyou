@@ -36,11 +36,6 @@
     var bowlImg = S.bowl.food <= 0.02 ? 'assets/bowl-empty.svg'
       : S.bowl.type === 'can' ? 'assets/bowl-can.svg'
       : S.bowl.type === 'freeze' ? 'assets/bowl-freeze.svg' : 'assets/bowl.svg';
-    if ($('img-bowl').getAttribute('src') !== bowlImg) $('img-bowl').setAttribute('src', bowlImg);
-    $('sp-fountain').style.setProperty('--water', S.water.toFixed(2));
-    var grassImg = ['assets/grass-0.svg', 'assets/grass-1.svg', 'assets/grass.svg'][S.grass.stage];
-    if ($('img-grass').getAttribute('src') !== grassImg) $('img-grass').setAttribute('src', grassImg);
-    $('fur').style.setProperty('--fur', Math.min(1, S.fur / 10).toFixed(3));
     $('hat').hidden = !S.worn;
 
     // 需要照料时才亮标签
@@ -50,8 +45,7 @@
     show('lbl-brush', n.clean < 60);
     var grassAct = S.grass.stage === 2 ? '剪猫草' : (wateredToday ? '' : '浇浇水');
     show('lbl-grass', !!grassAct);
-    if (grassAct) $('lbl-grass-text').textContent = grassAct;
-    document.querySelector('.letter').hidden = !store.unreadWhisper();
+    show('lbl-letter', store.unreadWhisper());
   }
   function show(id, on) { $(id).classList.toggle('off', !on); }
 
@@ -91,12 +85,12 @@
   // 猫咪醒来 / 反应
   var wakeTimer = 0;
   function catReact(ms) {
-    $('img-cat').src = 'assets/cat-awake.svg';
-    $('sp-cat').classList.add('awake');
+    var c = $('img-cat'); c.classList.remove('awake'); void c.offsetWidth; c.classList.add('awake');
+    $('zzz').hidden = true;
     clearTimeout(wakeTimer);
     wakeTimer = setTimeout(function () {
-      $('img-cat').src = 'assets/cat.svg';
-      $('sp-cat').classList.remove('awake');
+      $('img-cat').classList.remove('awake');
+      $('zzz').hidden = false;
     }, ms || 2600);
   }
 
@@ -116,8 +110,8 @@
       n.hunger < 30 ? '芝麻蹲在食盆旁边，肚子咕噜了一声。' :
       n.clean < 30 ? '芝麻的毛有点打结了，想让你梳一梳。' :
       n.mood < 40 ? '芝麻有点无聊，拨了拨猫抓柱上的小老鼠。' :
-      mode === 'gyro' ? '芝麻正在打呼噜，试试轻点房间里的物品或晃动手机～'
-                      : '芝麻正在打呼噜，拖一拖转着看看，或者轻点物品～';
+      mode === 'gyro' ? '芝麻在打呼噜，轻点小屋里的东西试试～'
+                      : '芝麻在打呼噜，拖动看看，或轻点小屋里的东西～';
     $('hint-text').textContent = line;
   }
   CWY.onModeChange = function () { if (S) idleLine(); };
@@ -212,6 +206,25 @@
 
     letter: function () {
       if (CWY.photos) CWY.photos.readNext();
+    },
+
+    // 软木板 = 照片墙；有未读信就先读信
+    wall: function () {
+      audio.play('tap');
+      if (CWY.photos) CWY.photos.open();
+    },
+
+    // 搁板上的粮罐 = 换粮
+    shelf: function (el) { ACTIONS.food(el); },
+
+    window: function (el) {
+      audio.play('sparkle');
+      fx.sparkle(fx.at(el, 0.5), 8);
+      var h = new Date().getHours();
+      say(h < 6 || h >= 19 ? '窗外亮起了路灯，芝麻在你身边很安心。'
+        : h < 11 ? '早晨的阳光斜斜照进来，芝麻眯起了眼睛。'
+        : h < 16 ? '午后的光暖洋洋的，适合一起打个盹。'
+        : '傍晚的风吹动了窗帘，芝麻的胡子动了动。');
     }
   };
 
