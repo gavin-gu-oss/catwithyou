@@ -1,0 +1,29 @@
+# Cat With You 咪伴
+
+小红书小工具：陀螺仪 3D 微缩猫屋 + 场景直触养成。纯 HTML/CSS/JS，无构建、无依赖、完全离线。
+
+## 运行
+```bash
+cd src && python3 -m http.server 8000   # 浏览器打开 http://localhost:8000
+bash scripts/check-package.sh           # 按小工具规范自检并打包 dist/catwithyou.zip
+python3 tools/gen_placeholder_assets.py # 重新生成占位 SVG 素材
+```
+真机陀螺仪需要 HTTPS。电脑上可用鼠标拖动转动小屋。
+
+## 目录
+| 路径 | 说明 |
+|---|---|
+| `src/index.html` `src/style.css` | 页面与样式 |
+| `src/js/tilt.js` | 陀螺仪/拖拽输入、LERP 阻尼、iOS 权限、3D 小屋转动 |
+| `src/js/store.js` | 养成数值、时间流逝、本地存档、等级与解锁、悄悄话 |
+| `src/js/game.js` | 互动玩法：添水、换粮、梳毛、猫草、逗玩、纸箱、项圈、来信、打卡 |
+| `src/js/fx.js` `src/js/audio.js` | 粒子特效；WebAudio 合成音效 + 震动 |
+| `src/assets/` | 占位 SVG（替换规格见 `docs/asset-spec.md`） |
+| `docs/` | 原型记录、素材规格 |
+
+## 养成数值（第二阶段）
+- 四项需求 0–100，按真实时间下降（饱腹 5/h、水分 6/h、毛发 2.5/h、心情 3/h；其他需求低时心情掉得更快），离线最多补算 48 小时
+- 食盆和饮水机会被猫慢慢吃空、喝空；需要照料时物品才亮微光标签
+- 亲密度：每个动作每天有次数上限，升级弹窗 + 解锁；梳毛攒满 10g 毛球解锁毛毡小帽（点项圈戴上）
+- 猫草：每天浇一次水，浇两天长一阶（土盆 → 发芽 → 茂盛），茂盛后可剪
+- 调试面板（顶部 ⚙）：时间快进 6 小时、重置存档、视差参数
