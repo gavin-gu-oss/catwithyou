@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Cat With You · 视差原型</title>
+  <meta name="claude:search" content="A cozy isometric wooden diorama of a cat's room under a glass case, rendered in real CSS 3D so tilting the phone or dragging turns the room. A calico cat sleeps in a knitted bed among a water fountain, food bowl, brush, cat grass and scratching post, with a cream-coloured status card and bottom navigation.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="card top">
+    <div class="top-row">
+      <div>
+        <h1>Cat With You <span class="hearts">♥</span></h1>
+        <p class="meta">芝麻 · 42天 · 1.65kg</p>
+      </div>
+      <div class="icons">
+        <button class="round" id="btn-sound" type="button" aria-label="音效">
+          <svg viewBox="0 0 24 24"><path d="M4 9h3l4-4v14l-4-4H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="round" id="btn-settings" type="button" aria-label="设置与调试">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bond">
+      <span class="bond-label"><span class="heart">♥</span>亲密度 Lv.5</span>
+      <div class="bar"><div class="fill"></div><span class="plus">+15</span></div>
+    </div>
+  </header>
+
+  <main id="stage" aria-label="芝麻的小家">
+    <div id="view">
+      <div id="rig">
+        <div id="room">
+          <div class="slab" style="--i:1"></div><div class="slab" style="--i:2"></div><div class="slab" style="--i:3"></div>
+          <div class="slab" style="--i:4"></div><div class="slab" style="--i:5"></div><div class="slab" style="--i:6"></div>
+          <div id="floor"></div>
+          <div id="wall-l" class="wall"></div>
+          <div id="wall-r" class="wall"><button class="letter" type="button" data-msg="芝麻给你写了一封悄悄话（照片墙在第三阶段上线）">✉ 新来信</button></div>
+
+          <div class="sp" style="--x:40;--y:178;--w:62"><img src="assets/fountain.svg" alt="饮水机"></div>
+          <div class="sp" style="--x:92;--y:214;--w:54"><img src="assets/bowl.svg" alt="食盆"></div>
+          <div class="sp" style="--x:112;--y:108;--w:132"><img src="assets/bed.svg" alt="猫窝"></div>
+          <div class="sp cat" style="--x:117;--y:113;--w:108;--lift:16"><img src="assets/cat.svg" alt="芝麻"><span class="zzz">z</span></div>
+          <div class="sp" style="--x:186;--y:56;--w:46" id="post">
+            <img src="assets/post.svg" alt="猫抓柱">
+            <img class="mouse m1" src="assets/mouse.svg" alt="">
+            <img class="mouse m2" src="assets/mouse.svg" alt="">
+          </div>
+          <div class="sp" style="--x:232;--y:58;--w:60"><img src="assets/box.svg" alt="纸箱"></div>
+          <div class="sp" style="--x:168;--y:212;--w:76"><img src="assets/brush.svg" alt="木梳和毛球"></div>
+          <div class="sp" style="--x:212;--y:160;--w:38"><img src="assets/grass.svg" alt="猫草"></div>
+          <div class="sp" style="--x:226;--y:112;--w:48"><img src="assets/collar.svg" alt="项圈"></div>
+
+          <button type="button" class="sp lbl" style="--x:40;--y:178;--lift:42" data-msg="清水添满啦，芝麻凑过来闻了闻"><i class="dot"></i><span>添水</span></button>
+          <button type="button" class="sp lbl" style="--x:92;--y:214;--lift:18" data-msg="换上了冻干，猫粮哗啦啦倒进盆里"><i class="dot"></i><span>换粮</span></button>
+          <button type="button" class="sp lbl" style="--x:156;--y:212;--lift:20" data-msg="拿起木梳，在芝麻背上轻轻梳一梳"><i class="dot"></i><span>梳毛</span></button>
+          <button type="button" class="sp lbl" style="--x:212;--y:160;--lift:32" data-msg="猫草长高了，剪一小把给芝麻"><i class="dot"></i><span>剪猫草</span></button>
+
+          <div class="sp mote" style="--x:34;--y:70;--lift:70"><i></i></div>
+          <div class="sp mote" style="--x:60;--y:60;--lift:110"><i style="animation-delay:-2s"></i></div>
+          <div class="sp mote" style="--x:80;--y:120;--lift:60"><i style="animation-delay:-4s"></i></div>
+          <div class="sp mote" style="--x:50;--y:130;--lift:120"><i style="animation-delay:-1s"></i></div>
+          <div class="sp mote" style="--x:100;--y:80;--lift:95"><i style="animation-delay:-3s"></i></div>
+
+          <div id="glass-l" class="glass"></div>
+          <div id="glass-r" class="glass"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip card">
+      <span>倾斜手机<br>环顾芝麻的小家</span>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 11l-3.5 7.5L11 21l3.5-7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+  </main>
+
+  <div id="hint" class="card pill">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span id="hint-text">芝麻正在打呼噜，试试轻点房间里的物品或晃动手机～</span>
+  </div>
+
+  <nav class="card tabs">
+    <button type="button" class="tab on"><svg viewBox="0 0 32 32"><path d="M5 15L16 6l11 9M8 13v13h16V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 26v-7h6v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>小屋</button>
+    <button type="button" class="tab" data-msg="照片墙在第三阶段上线"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 16h22M12.3 6v20M19.6 6v20" stroke="currentColor" stroke-width="1.8"/></svg>照片墙</button>
+    <button type="button" class="tab" data-msg="图鉴在后续阶段上线"><svg viewBox="0 0 32 32"><path d="M7 5h16a2 2 0 0 1 2 2v20H9a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 15l1.5-3 2 2h1l2-2 1.5 3v2a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>图鉴</button>
+    <button type="button" class="tab" data-msg="打卡在后续阶段上线"><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 13h22M11 4v6M21 4v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="21" r="2.2" fill="currentColor"/><circle cx="12.5" cy="17.5" r="1.2" fill="currentColor"/><circle cx="19.5" cy="17.5" r="1.2" fill="currentColor"/></svg>打卡</button>
+  </nav>
+</div>
+
+<div id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-title">打开芝麻的小家</p>
+    <p class="gate-sub">允许读取手机方向后，倾斜手机就能环顾整个小屋</p>
+    <button id="gate-allow" type="button">允许并进入</button>
+    <button id="gate-skip" type="button" class="ghost">不用了，用手指拖动</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section id="debug" hidden>
+  <div id="hud"></div>
+  <label>最大倾角 <output id="o-maxAngle"></output>°<input id="maxAngle" type="range" min="5" max="35" step="1"></label>
+  <label>转动幅度 <output id="o-turn"></output>°<input id="turn" type="range" min="4" max="30" step="1"></label>
+  <label>阻尼 <output id="o-smoothing"></output><input id="smoothing" type="range" min="0.02" max="0.4" step="0.01"></label>
+  <label>自动回中 <output id="o-recenter"></output><input id="recenter" type="range" min="0" max="0.01" step="0.0005"></label>
+  <div class="row">
+    <button id="btn-recenter" type="button">重新校准</button>
+    <button id="btn-invert-x" type="button">X 反向</button>
+    <button id="btn-invert-y" type="button">Y 反向</button>
+    <button id="btn-mode" type="button">强制拖拽</button>
+  </div>
+</section>
+
+<script src="js/tilt.js"></script>
+</body>
+</html>
