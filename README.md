@@ -10,6 +10,8 @@ python3 tools/gen_placeholder_assets.py # 重新生成占位 SVG 素材
 ```
 真机陀螺仪需要 HTTPS。电脑上可用鼠标拖动转动小屋。
 
+在线试玩（手机打开）：https://gavin-gu-oss.github.io/catwithyou/ ——合并到 `main` 后由 `.github/workflows/pages.yml` 自动发布到 `gh-pages`。
+
 ## 目录
 | 路径 | 说明 |
 |---|---|
