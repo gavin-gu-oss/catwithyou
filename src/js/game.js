@@ -211,16 +211,7 @@
     },
 
     letter: function () {
-      var w = store.unreadWhisper();
-      if (!w) return;
-      S.whispersRead++;
-      $('modal-kicker').textContent = '芝麻的悄悄话';
-      $('modal-title').textContent = '给最喜欢的你';
-      $('modal-text').textContent = '「' + w.text + '」';
-      $('modal-img').src = 'assets/heart.svg';
-      $('modal').hidden = false;
-      audio.play('sparkle');
-      reward(document.querySelector('.letter'), 'letter', 5, false);
+      if (CWY.photos) CWY.photos.readNext();
     }
   };
 
@@ -349,6 +340,9 @@
     toast('时间快进了 6 小时');
   });
   $('btn-reset').addEventListener('click', function () { store.reset(); S = store.s; render(); idleLine(); toast('存档已重置'); });
+
+  // 给照片墙等模块用
+  CWY.game = { reward: reward, render: render, say: say, catReact: catReact, levelUp: levelUp };
 
   // ---------- 启动 ----------
   var away = store.load();

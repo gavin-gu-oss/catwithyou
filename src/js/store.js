@@ -57,7 +57,9 @@
       streak: 0,
       whispersRead: 0,
       muted: false,
-      stats: { feeds: 0, brushes: 0, pets: 0, grassCuts: 0 }
+      stats: { feeds: 0, brushes: 0, pets: 0, grassCuts: 0 },
+      photos: {},        // 解锁的成长抓拍 id -> 时间
+      replies: {}        // 悄悄话回话 序号 -> 选项
     };
   }
 

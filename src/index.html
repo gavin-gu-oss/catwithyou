@@ -90,9 +90,9 @@
 
   <nav class="card tabs">
     <button type="button" class="tab on"><svg viewBox="0 0 32 32"><path d="M5 15L16 6l11 9M8 13v13h16V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 26v-7h6v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>小屋</button>
-    <button type="button" class="tab" data-msg="照片墙在第三阶段上线"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 16h22M12.3 6v20M19.6 6v20" stroke="currentColor" stroke-width="1.8"/></svg>照片墙</button>
+    <button type="button" class="tab" id="tab-wall"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 16h22M12.3 6v20M19.6 6v20" stroke="currentColor" stroke-width="1.8"/></svg>照片墙</button>
     <button type="button" class="tab" data-msg="图鉴在后续阶段上线"><svg viewBox="0 0 32 32"><path d="M7 5h16a2 2 0 0 1 2 2v20H9a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 15l1.5-3 2 2h1l2-2 1.5 3v2a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>图鉴</button>
-    <button type="button" class="tab" data-msg="打卡在后续阶段上线"><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 13h22M11 4v6M21 4v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="21" r="2.2" fill="currentColor"/><circle cx="12.5" cy="17.5" r="1.2" fill="currentColor"/><circle cx="19.5" cy="17.5" r="1.2" fill="currentColor"/></svg>打卡</button>
+    <button type="button" class="tab" id="tab-checkin"><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 13h22M11 4v6M21 4v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="21" r="2.2" fill="currentColor"/><circle cx="12.5" cy="17.5" r="1.2" fill="currentColor"/><circle cx="19.5" cy="17.5" r="1.2" fill="currentColor"/></svg>打卡</button>
   </nav>
 </div>
 
@@ -123,6 +123,51 @@
     <img id="modal-img" src="assets/heart.svg" alt="">
     <p class="modal-text" id="modal-text"></p>
     <button type="button" class="primary" id="modal-ok">好耶</button>
+  </div>
+</div>
+
+<section id="wall" class="wall-view" hidden aria-label="照片墙">
+  <header class="wall-head">
+    <button type="button" class="round" id="wall-close" aria-label="返回小屋">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div><h2>芝麻的手帐</h2><p id="wall-sub">已收集 0 张成长抓拍</p></div>
+  </header>
+  <div class="cork">
+    <div class="photo-grid" id="photo-grid"></div>
+    <h3 class="cork-title">悄悄话信件</h3>
+    <div class="letters" id="letter-list"></div>
+    <div class="restore">
+      <p>换手机了？输入明信片上的存档码恢复进度</p>
+      <div class="restore-row"><input id="restore-code" type="text" inputmode="latin" autocomplete="off" placeholder="CWY1-…"><button type="button" id="restore-btn">恢复</button></div>
+    </div>
+  </div>
+</section>
+
+<div id="reader" class="sheet" hidden>
+  <div class="sheet-card center letter-card">
+    <p class="modal-kicker" id="reader-kicker">悄悄话</p>
+    <p class="letter-body" id="reader-text"></p>
+    <p class="letter-sign">—— 芝麻</p>
+    <div class="reply-opts" id="reply-opts"></div>
+    <p class="reply-done" id="reply-done" hidden></p>
+    <div class="row-btns">
+      <button type="button" class="ghost-btn" id="reader-close">收好</button>
+      <button type="button" class="primary" id="reader-card">做成明信片</button>
+    </div>
+  </div>
+</div>
+
+<div id="postcard" class="sheet" hidden>
+  <div class="sheet-card center postcard-card">
+    <p class="modal-kicker">分享明信片</p>
+    <img id="postcard-img" alt="明信片预览">
+    <p class="pc-tip" id="pc-tip">长按图片即可保存到相册</p>
+    <p class="pc-code">存档码 <b id="pc-code"></b></p>
+    <div class="row-btns">
+      <button type="button" class="ghost-btn" id="pc-close">关闭</button>
+      <button type="button" class="primary" id="pc-share">发到小红书笔记</button>
+    </div>
   </div>
 </div>
 
@@ -160,5 +205,6 @@
 <script src="js/fx.js"></script>
 <script src="js/tilt.js"></script>
 <script src="js/game.js"></script>
+<script src="js/photos.js"></script>
 </body>
 </html>
