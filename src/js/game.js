@@ -368,6 +368,22 @@
     say('你离开了 ' + Math.round(away / 3600000) + ' 小时，芝麻在门口等了一会儿。');
   }, 2600);
 
+  // 缺水 / 缺粮时，芝麻会自己走到饮水机或食盆前坐着等一会儿（最多每 45 秒一次）
+  var lastNeed = Date.now();
+  function needCheck(force) {
+    if (!force && (Date.now() - lastNeed < 45000 || document.hidden)) return false;
+    if (brushing || CWY.cat.busy) return false;
+    var n = S.needs, spot = null, line = '';
+    if (S.water < 0.15 && n.thirst < 40) { spot = 'fountain'; line = '芝麻跑到饮水机前坐着，水好像喝光了。'; }
+    else if (S.bowl.food <= 0.02 && n.hunger < 40) { spot = 'bowl'; line = '芝麻蹲在空食盆旁边，回头看了你一眼。'; }
+    if (!spot) return false;
+    lastNeed = Date.now();
+    if (!CWY.cat.wait(spot, 5000)) return false;
+    say(line);
+    return true;
+  }
+  CWY.game.needCheck = needCheck;
+
   // 时间流逝：每秒结算一次，每 5 秒存档
   var last = Date.now(), saveAcc = 0;
   setInterval(function () {
@@ -376,6 +392,7 @@
     saveAcc += dt;
     if (saveAcc > 5000) { saveAcc = 0; store.save(); }
     render();
+    needCheck();
   }, 1000);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { store.save(); audio.stopPurr(); }

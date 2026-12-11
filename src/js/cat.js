@@ -48,7 +48,7 @@
     SETS[k].frames.forEach(function (src) { var i = new Image(); i.src = src; cache.push(i); });
   });
 
-  var st = { set: null, frame: 0, acc: 0, flip: false, pos: SPOTS.bed, onEnd: null, seq: null, seqTimer: 0 };
+  var st = { set: null, frame: 0, acc: 0, flip: false, pos: SPOTS.bed, onEnd: null, seq: null, seqKind: '', seqTimer: 0 };
 
   function hatAt(set, f) {
     var h = set.hat;
@@ -88,9 +88,10 @@
 
   // ---------- 动作序列 ----------
   // 每一步：{ anim, ms }（循环动作放 ms 毫秒）或 { anim }（非循环，放完一遍）或 { walk: spot }
-  function run(steps, done) {
+  function run(steps, done, kind) {
     stop();
     var token = st.seq = {};
+    st.seqKind = kind || '';
     var i = 0;
     function next() {
       if (st.seq !== token) return;
@@ -131,7 +132,11 @@
 
   // 在猫窝里醒一会儿：anim 循环 ms 毫秒，然后眨眨眼睡回去
   function react(ms, anim) {
-    if (st.seq && !atBed()) return; // 正在外面吃喝，不打断
+    if (st.seq && !atBed()) {
+      // 在饮水机 / 食盆前等着的时候被摸：原地回应，再走回窝里
+      if (st.seqKind === 'wait') run([{ anim: anim || 'awake', face: 'left', ms: ms || 2600 }, { walk: 'bed' }], sleep);
+      return; // 正在外面吃喝，不打断
+    }
     if (!atBed()) moveTo(SPOTS.bed, 0);
     st.flip = false;
     run([{ anim: anim || 'awake', ms: ms || 2600 }, { anim: 'blink' }], sleep);
@@ -140,14 +145,28 @@
   // 起身 → 走过去 → 吃/喝 → 走回来 → 坐一下 → 睡
   function visit(spot, ms) {
     if (!SPOTS[spot]) return;
-    st.flip = false;
-    run([
-      { anim: 'stretch' },
+    var away = !atBed();
+    if (!away) st.flip = false;
+    run((away ? [] : [{ anim: 'stretch' }]).concat([
       { walk: spot },
       { anim: 'eat', face: 'left', ms: ms || 3600 },
       { walk: 'bed' },
       { anim: 'sit', face: 'left', ms: 900 }
-    ], sleep);
+    ]), sleep);
+  }
+
+  // 缺水缺粮时：起身 → 走到饮水机 / 食盆前 → 坐着等一会儿 → 走回窝里睡
+  function wait(spot, ms) {
+    if (!SPOTS[spot] || st.seq) return false;
+    st.flip = false;
+    run([
+      { anim: 'stretch' },
+      { walk: spot },
+      { anim: 'sit', face: 'left', ms: ms || 5000 },
+      { anim: 'blink' },
+      { walk: 'bed' }
+    ], sleep, 'wait');
+    return true;
   }
 
   // 一直保持某个动作（梳毛时用），并且确保在猫窝里
@@ -189,8 +208,9 @@
   requestAnimationFrame(tick);
 
   CWY.cat = {
-    react: react, visit: visit, hold: hold, sleep: sleep,
+    react: react, visit: visit, wait: wait, hold: hold, sleep: sleep,
     get busy() { return !!st.seq; },
+    get waiting() { return st.seqKind === 'wait' && !!st.seq; },
     get state() { return { anim: st.set, frame: st.frame, flip: st.flip, x: st.pos.x, y: st.pos.y }; },
     SETS: SETS, SPOTS: SPOTS
   };

@@ -89,6 +89,32 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails++; 
   click($('brush-done'));
   ok(!d.body.classList.contains('brushing'), '结束梳毛');
 
+  // 缺水时芝麻自己走到饮水机前坐着等，摸一下会回应再回窝
+  for (let i = 0; i < 60 && CWY.cat.busy; i++) await sleep(100);
+  S().water = 0; S().needs.thirst = 20; S().bowl.food = 1; CWY.game.render();
+  ok(CWY.game.needCheck(true) === true && CWY.cat.waiting, '缺水 → 芝麻起身去饮水机');
+  ok(/饮水机/.test($('hint-text').textContent), '轻语条说明原因: ' + $('hint-text').textContent);
+  for (let i = 0; i < 60 && CWY.cat.state.anim !== 'sit'; i++) await sleep(100);
+  st = CWY.cat.state;
+  ok(st.anim === 'sit' && st.x === 74 && st.y === 156, '在饮水机前坐着: ' + JSON.stringify(st));
+  ok(CWY.game.needCheck(true) === false, '已经在等了，不会重复触发');
+  click($('sp-cat'));
+  ok(CWY.cat.state.anim === 'awake' && CWY.cat.state.x === 74, '在饮水机前被摸，原地回应');
+  for (let i = 0; i < 80 && CWY.cat.state.anim !== 'sleep'; i++) await sleep(100);
+  st = CWY.cat.state;
+  ok(st.anim === 'sleep' && st.x === 117, '回应完走回窝里睡: ' + JSON.stringify(st));
+  // 缺粮同理；加满以后不再触发
+  S().water = 1; S().needs.thirst = 90; S().bowl.food = 0; S().needs.hunger = 20;
+  ok(CWY.game.needCheck(true) === true && CWY.cat.waiting, '缺粮 → 芝麻起身去食盆');
+  click($('sp-bowl'));
+  click(d.querySelector('.food[data-food="kibble"]'));
+  ok(!CWY.cat.waiting && CWY.cat.busy, '倒上猫粮，芝麻从等待改成去吃');
+  for (let i = 0; i < 40 && CWY.cat.state.anim !== 'eat'; i++) await sleep(100);
+  ok(CWY.cat.state.anim === 'eat' && CWY.cat.state.x === 102, '改去食盆吃起来');
+  CWY.cat.sleep();
+  S().needs.hunger = 90;
+  ok(CWY.game.needCheck(true) === false, '吃饱喝足时不会去等');
+
   // 照片墙 HTML 里的图都换成了 webp（猫）
   const html = w.document.documentElement.outerHTML;
   ok(!/cat\.svg|cat-awake\.svg|fountain\.svg|grass\.svg/.test(html), '页面里不再引用旧的占位猫 / 饮水机 / 猫草');
