@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Cat With You · 视差原型</title>
+  <meta name="claude:search" content="A cozy isometric wooden diorama of a cat's room under a glass case, rendered in real CSS 3D so tilting the phone or dragging turns the room. A calico cat sleeps in a knitted bed among a water fountain, food bowl, brush, cat grass and scratching post and a cream-coloured status card; every feature opens by tapping objects in the room (the corkboard opens the photo wall).">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="card top">
+    <div class="top-row">
+      <div>
+        <h1>Cat With You <span class="hearts">♥</span></h1>
+        <p class="meta" id="meta" role="button" tabindex="0" title="连续陪伴天数">芝麻 · 第 1 天 · 1.20kg</p>
+      </div>
+      <div class="icons">
+        <button class="round" id="btn-sound" type="button" aria-label="音效">
+          <svg viewBox="0 0 24 24"><path d="M4 9h3l4-4v14l-4-4H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="round" id="btn-settings" type="button" aria-label="设置与调试">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bond">
+      <span class="bond-label"><span class="heart">♥</span><span id="lv">亲密度 Lv.1</span><span class="xp" id="xp">0/30</span></span>
+      <div class="bar"><div class="fill" id="bond-fill"></div><span class="plus" id="bond-plus"></span></div>
+      <div class="needs">
+        <div class="need" data-need="hunger"><i></i><span>饱腹</span></div>
+        <div class="need" data-need="thirst"><i></i><span>水分</span></div>
+        <div class="need" data-need="clean"><i></i><span>毛发</span></div>
+        <div class="need" data-need="mood"><i></i><span>心情</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="stage" aria-label="芝麻的小家">
+    <div id="view">
+      <div id="rig">
+        <div id="room">
+          <div class="slab" style="--i:1"></div><div class="slab" style="--i:2"></div><div class="slab" style="--i:3"></div>
+          <div class="slab" style="--i:4"></div><div class="slab" style="--i:5"></div><div class="slab" style="--i:6"></div>
+          <div id="floor"></div>
+          <div id="wall-l" class="wall"><button type="button" class="wall-hot" id="hot-window" data-act="window" aria-label="窗户" style="left:66px;top:20px;width:108px;height:92px"></button></div>
+          <div id="wall-r" class="wall"><button type="button" class="wall-hot" id="hot-board" data-act="wall" aria-label="照片墙" style="left:144px;top:34px;width:76px;height:58px"></button><button type="button" class="wall-hot" id="sp-shelf" data-act="food" aria-label="罐头置物架" style="left:40px;top:44px;width:76px;height:48px"><img src="assets/shelf-cans.webp" alt=""></button><button class="letter" type="button" data-act="letter">✉ 新来信</button></div>
+
+          <div class="sp tap" id="sp-fountain" data-act="water" style="--x:40;--y:178;--w:62"><img id="img-fountain" src="assets/fountain.webp" alt="饮水机"></div>
+          <div class="sp tap" id="sp-bowl" data-act="food" style="--x:92;--y:214;--w:54"><img id="img-bowl" src="assets/bowl-kibble.webp" alt="食盆"></div>
+          <div class="sp" style="--x:112;--y:108;--w:132"><img src="assets/bed.webp" alt="猫窝"></div>
+          <div class="sp cat tap" id="sp-cat" data-act="pet" style="--x:117;--y:113;--w:108;--lift:16"><img id="img-cat" src="assets/cat-sleep-1.webp" alt="芝麻"><img class="hat" id="hat" src="assets/hat.webp" alt="" hidden><span class="zzz">z</span></div>
+          <div class="sp tap" style="--x:186;--y:56;--w:46" id="post" data-act="toy">
+            <img src="assets/post.webp" alt="猫抓柱">
+            <img class="mouse m1" src="assets/mouse.webp" alt="">
+            <img class="mouse m2" src="assets/mouse.webp" alt="">
+          </div>
+          <div class="sp tap" id="sp-box" data-act="box" style="--x:232;--y:58;--w:60"><img id="img-box" src="assets/box.webp" alt="纸箱"></div>
+          <div class="sp tap" id="sp-brush" data-act="brush" style="--x:168;--y:212;--w:76"><img src="assets/brush-clean.webp" alt="木梳托盘"><img class="fur" id="fur" src="assets/furball-m.webp" alt="攒下的毛球"></div>
+          <div class="sp tap" id="sp-grass" data-act="grass" style="--x:212;--y:160;--w:38"><img id="img-grass" src="assets/grass-2.webp" alt="猫草"></div>
+          <div class="sp tap" id="sp-collar" data-act="collar" style="--x:226;--y:112;--w:48"><img id="img-collar" src="assets/collar.webp" alt="项圈"></div>
+
+          <button type="button" class="sp lbl" id="lbl-water" data-act="water" style="--x:40;--y:178;--lift:42"><i class="dot"></i><span>添水</span></button>
+          <button type="button" class="sp lbl" id="lbl-food" data-act="food" style="--x:92;--y:214;--lift:18"><i class="dot"></i><span>换粮</span></button>
+          <button type="button" class="sp lbl" id="lbl-brush" data-act="brush" style="--x:156;--y:212;--lift:20"><i class="dot"></i><span>梳毛</span></button>
+          <button type="button" class="sp lbl" id="lbl-grass" data-act="grass" style="--x:212;--y:160;--lift:32"><i class="dot"></i><span id="lbl-grass-text">剪猫草</span></button>
+
+          <div class="sp mote" style="--x:34;--y:70;--lift:70"><i></i></div>
+          <div class="sp mote" style="--x:60;--y:60;--lift:110"><i style="animation-delay:-2s"></i></div>
+          <div class="sp mote" style="--x:80;--y:120;--lift:60"><i style="animation-delay:-4s"></i></div>
+          <div class="sp mote" style="--x:50;--y:130;--lift:120"><i style="animation-delay:-1s"></i></div>
+          <div class="sp mote" style="--x:100;--y:80;--lift:95"><i style="animation-delay:-3s"></i></div>
+
+          <div id="glass-l" class="glass"></div>
+          <div id="glass-r" class="glass"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip card">
+      <span>倾斜手机<br>环顾芝麻的小家</span>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 11l-3.5 7.5L11 21l3.5-7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+  </main>
+
+  <div id="hint" class="card pill">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span id="hint-text">芝麻正在打呼噜，试试轻点房间里的物品或晃动手机～</span>
+  </div>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="brush-cursor" aria-hidden="true"><img src="assets/brush-clean.webp" alt=""></div>
+<div id="brush-bar" class="card" hidden>
+  <span>在芝麻身上来回轻划梳毛</span>
+  <div class="mini-bar"><i id="brush-prog"></i></div>
+  <button type="button" id="brush-done">完成</button>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-card">
+    <p class="sheet-title">给芝麻换粮</p>
+    <div class="foods">
+      <button type="button" class="food" data-food="kibble"><img src="assets/bowl-kibble.webp" alt=""><b>主食猫粮</b><small>饱腹 +45</small></button>
+      <button type="button" class="food" data-food="can"><img src="assets/bowl-can.webp" alt=""><b>主食罐头</b><small>饱腹 +35 · 水分 +10</small></button>
+      <button type="button" class="food" data-food="freeze"><img src="assets/bowl-freeze.webp" alt=""><b>冻干零食</b><small>心情 +20 · 每天 3 次</small></button>
+    </div>
+    <button type="button" class="sheet-close" id="sheet-close">再想想</button>
+  </div>
+</div>
+
+<div id="wardrobe" class="sheet" hidden>
+  <div class="sheet-card">
+    <p class="sheet-title">芝麻的项圈和小帽</p>
+    <div class="foods" id="wardrobe-list"></div>
+    <button type="button" class="primary wide" id="wardrobe-hat" hidden>戴上毛毡小帽</button>
+    <button type="button" class="sheet-close" id="wardrobe-close">再想想</button>
+  </div>
+</div>
+
+<div id="modal" class="sheet" hidden>
+  <div class="sheet-card center">
+    <p class="modal-kicker" id="modal-kicker">亲密度升级</p>
+    <p class="modal-title" id="modal-title">Lv.2</p>
+    <img id="modal-img" src="assets/heart.webp" alt="">
+    <p class="modal-text" id="modal-text"></p>
+    <button type="button" class="primary" id="modal-ok">好耶</button>
+  </div>
+</div>
+
+<section id="wall" class="wall-view" hidden aria-label="照片墙">
+  <header class="wall-head">
+    <button type="button" class="round" id="wall-close" aria-label="返回小屋">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div><h2>芝麻的手帐</h2><p id="wall-sub">已收集 0 张成长抓拍</p></div>
+  </header>
+  <div class="cork">
+    <div class="photo-grid" id="photo-grid"></div>
+    <h3 class="cork-title">悄悄话信件</h3>
+    <div class="letters" id="letter-list"></div>
+    <div class="restore">
+      <p>换手机了？输入明信片上的存档码恢复进度</p>
+      <div class="restore-row"><input id="restore-code" type="text" inputmode="latin" autocomplete="off" placeholder="CWY1-…"><button type="button" id="restore-btn">恢复</button></div>
+    </div>
+  </div>
+</section>
+
+<div id="reader" class="sheet" hidden>
+  <div class="sheet-card center letter-card">
+    <p class="modal-kicker" id="reader-kicker">悄悄话</p>
+    <p class="letter-body" id="reader-text"></p>
+    <p class="letter-sign">—— 芝麻</p>
+    <div class="reply-opts" id="reply-opts"></div>
+    <p class="reply-done" id="reply-done" hidden></p>
+    <div class="row-btns">
+      <button type="button" class="ghost-btn" id="reader-close">收好</button>
+      <button type="button" class="primary" id="reader-card">做成明信片</button>
+    </div>
+  </div>
+</div>
+
+<div id="postcard" class="sheet" hidden>
+  <div class="sheet-card center postcard-card">
+    <p class="modal-kicker">分享明信片</p>
+    <img id="postcard-img" alt="明信片预览">
+    <p class="pc-tip" id="pc-tip">长按图片即可保存到相册</p>
+    <p class="pc-code">存档码 <b id="pc-code"></b></p>
+    <div class="row-btns">
+      <button type="button" class="ghost-btn" id="pc-close">关闭</button>
+      <button type="button" class="primary" id="pc-share">发到小红书笔记</button>
+    </div>
+  </div>
+</div>
+
+<div id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-title">打开芝麻的小家</p>
+    <p class="gate-sub">允许读取手机方向后，倾斜手机就能环顾整个小屋</p>
+    <button id="gate-allow" type="button">允许并进入</button>
+    <button id="gate-skip" type="button" class="ghost">不用了，用手指拖动</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section id="debug" hidden>
+  <div id="hud"></div>
+  <label>最大倾角 <output id="o-maxAngle"></output>°<input id="maxAngle" type="range" min="5" max="35" step="1"></label>
+  <label>转动幅度 <output id="o-turn"></output>°<input id="turn" type="range" min="4" max="30" step="1"></label>
+  <label>阻尼 <output id="o-smoothing"></output><input id="smoothing" type="range" min="0.02" max="0.4" step="0.01"></label>
+  <label>自动回中 <output id="o-recenter"></output><input id="recenter" type="range" min="0" max="0.01" step="0.0005"></label>
+  <div class="row">
+    <button id="btn-recenter" type="button">重新校准</button>
+    <button id="btn-invert-x" type="button">X 反向</button>
+    <button id="btn-invert-y" type="button">Y 反向</button>
+    <button id="btn-mode" type="button">强制拖拽</button>
+  </div>
+  <div class="row two">
+    <button id="btn-ff" type="button">时间快进 6 小时</button>
+    <button id="btn-reset" type="button">重置存档</button>
+  </div>
+</section>
+
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/tilt.js"></script>
+<script src="js/cat.js"></script>
+<script src="js/game.js"></script>
+<script src="js/photos.js"></script>
+</body>
+</html>
