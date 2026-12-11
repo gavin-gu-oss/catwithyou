@@ -51,6 +51,6 @@ mouse：顶部中点 = 绳子挂点，上边不留边。
 
 ## 说明
 - 文件直接放在 `src/assets/`，和占位 SVG 同名（扩展名 .webp）；代码还没改引用，接入时把 index.html / style.css / js 里的扩展名换成 .webp 即可。
-- `bowl-empty.webp`：第一批「已完成」里原有的那张（440×260）；`bowl-empty-v2.webp`：这批 Gemini 新出的空碗。二选一后删掉另一张。
+- 空碗用 `bowl-empty-v2.webp`（这批新出的，2026-12-11 定）；第一批里旧的 bowl-empty 已删除。
 - furball-m（260×208）、furball-l（320×256）、shelf-cans（480 宽）、letter（360 宽）以及除 sleep 外的猫动画画布尺寸，规格单没写，是按比例定的。
 - 所有猫帧同一缩放比；同一组动画、同一物件的不同状态共用裁切框，替换不跳位。
