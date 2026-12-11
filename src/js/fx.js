@@ -34,7 +34,7 @@
       n = reduce ? 1 : (n || 6);
       for (var i = 0; i < n; i++) {
         var dx = rnd(-46, 46), dy = rnd(-90, -150), s = rnd(0.7, 1.25);
-        spawn('<img src="assets/heart.svg" alt="">', 'heart', pt.x, pt.y, [
+        spawn('<img src="assets/heart.webp" alt="">', 'heart', pt.x, pt.y, [
           { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
           { transform: 'translate(calc(-50% + ' + dx * 0.4 + 'px), calc(-50% + ' + dy * 0.35 + 'px)) scale(' + s + ')', opacity: 1, offset: 0.3 },
           { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(' + s * 0.8 + ')', opacity: 0 }

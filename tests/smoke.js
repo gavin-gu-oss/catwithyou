@@ -1,4 +1,4 @@
-// 冒烟测试：用 jsdom 加载 src/index.html 和全部脚本，驱动养成逻辑，检查第二批素材的换图和芝麻的动作。
+// 冒烟测试：用 jsdom 加载 src/index.html 和全部脚本，驱动养成逻辑，检查分层素材的换图和芝麻的动作。
 // 运行：npm install && npm test（只是逻辑测试，不渲染画面；画面和陀螺仪仍需真机看）
 const { JSDOM, VirtualConsole } = require("jsdom");
 const path = require('path');
@@ -56,7 +56,7 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails++; 
   click($('sp-bowl'));
   ok(!$('sheet').hidden, '点食盆打开换粮选单');
   click(d.querySelector('.food[data-food="kibble"]'));
-  ok(S().bowl.food === 1 && src('img-bowl') === 'assets/bowl.svg', '倒了猫粮，碗满了');
+  ok(S().bowl.food === 1 && src('img-bowl') === 'assets/bowl-kibble.webp', '倒了猫粮，碗满了');
   await sleep(1500);
   let st = CWY.cat.state;
   ok(st.anim === 'walk' && st.x === 102 && st.flip === true, '走向食盆，往左走时镜像: ' + JSON.stringify(st));
@@ -118,6 +118,11 @@ const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fails++; 
   // 照片墙 HTML 里的图都换成了 webp（猫）
   const html = w.document.documentElement.outerHTML;
   ok(!/cat\.svg|cat-awake\.svg|fountain\.svg|grass\.svg/.test(html), '页面里不再引用旧的占位猫 / 饮水机 / 猫草');
+  // 第三批素材接入后，页面、样式和脚本里都不再有占位 SVG
+  const fs = require('fs');
+  const code = [html, fs.readFileSync(path.join(dir, 'style.css'), 'utf8')]
+    .concat(fs.readdirSync(path.join(dir, 'js')).map(f => fs.readFileSync(path.join(dir, 'js', f), 'utf8'))).join('\n');
+  ok(!/assets\/[\w-]+\.svg/.test(code), '全部换成正式素材，不再引用占位 SVG');
 
   ok(errors.length === 0, '没有脚本报错' + (errors.length ? ':\n' + errors.join('\n') : ''));
   console.log(fails ? `\n${fails} 项失败` : '\n全部通过');

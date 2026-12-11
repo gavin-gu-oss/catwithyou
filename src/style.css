@@ -50,7 +50,7 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
 #room > * { position: absolute; }
 
 /* 地板 + 木质底座（叠层做出厚度和圆角） */
-#floor { inset: 0; background: url(assets/floor.svg) center / 100% 100%; border-radius: 4px 6px 26px 6px;
+#floor { inset: 0; background: url(assets/floor.webp) center / 100% 100%; border-radius: 4px 6px 26px 6px;
   box-shadow: inset -5px -5px 0 #c99260, inset -7px -7px 0 #e4b98a; }
 .slab { inset: 0; border-radius: 4px 6px 26px 6px; transform: translateZ(calc(var(--i) * -2.4px));
   background: #b88152; }
@@ -58,9 +58,9 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .2px; }
 
 /* 墙：右墙立在 y=0 边，左墙立在 x=0 边 */
 .wall { left: 0; top: -150px; width: 250px; height: 150px; background-size: 100% 100%; }
-#wall-r { transform-origin: 50% 100%; transform: rotateX(-90deg); background-image: url(assets/wall-right.svg);
+#wall-r { transform-origin: 50% 100%; transform: rotateX(-90deg); background-image: url(assets/wall-right.webp);
   border-radius: 0 22px 0 0; box-shadow: inset 0 5px 0 #d9aa78, inset -5px 0 0 #d9aa78; }
-#wall-l { transform-origin: 0 100%; transform: rotateZ(90deg) rotateX(-90deg); background-image: url(assets/wall-left.svg);
+#wall-l { transform-origin: 0 100%; transform: rotateZ(90deg) rotateX(-90deg); background-image: url(assets/wall-left.webp);
   border-radius: 0 22px 0 0; box-shadow: inset 0 5px 0 #d9aa78, inset -5px 0 0 #d9aa78; }
 
 /* 玻璃罩：两块前侧玻璃，不拦截点击 */

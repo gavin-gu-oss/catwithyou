@@ -14,7 +14,6 @@
 ```bash
 cd src && python3 -m http.server 8000   # 浏览器打开 http://localhost:8000
 bash scripts/check-package.sh           # 按小工具规范自检并打包 dist/catwithyou.zip
-python3 tools/gen_placeholder_assets.py # 重新生成占位 SVG 素材
 ```
 真机陀螺仪需要 HTTPS。电脑上可用鼠标拖动转动小屋。
 合并到 `main` 后由 `.github/workflows/pages.yml` 自动发布到 `gh-pages`（也就是上面的试玩链接）。

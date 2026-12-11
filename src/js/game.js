@@ -34,8 +34,8 @@
 
     // 场景状态
     var bowlImg = S.bowl.food <= 0.02 ? 'assets/bowl-empty-v2.webp'
-      : S.bowl.type === 'can' ? 'assets/bowl-can.svg'
-      : S.bowl.type === 'freeze' ? 'assets/bowl-freeze.svg' : 'assets/bowl.svg';
+      : S.bowl.type === 'can' ? 'assets/bowl-can.webp'
+      : S.bowl.type === 'freeze' ? 'assets/bowl-freeze.webp' : 'assets/bowl-kibble.webp';
     if ($('img-bowl').getAttribute('src') !== bowlImg) $('img-bowl').setAttribute('src', bowlImg);
     var fountainImg = S.water < 0.15 ? 'assets/fountain-empty.webp' : 'assets/fountain.webp';
     if ($('img-fountain').getAttribute('src') !== fountainImg) $('img-fountain').setAttribute('src', fountainImg);
@@ -86,7 +86,7 @@
   }
 
   function levelUp(lv) {
-    var u = store.UNLOCKS[lv] || { title: '更亲近了', text: '芝麻看你的眼神，又软了一点。', img: 'assets/heart.svg' };
+    var u = store.UNLOCKS[lv] || { title: '更亲近了', text: '芝麻看你的眼神，又软了一点。', img: 'assets/heart.webp' };
     $('modal-kicker').textContent = '亲密度升级';
     $('modal-title').textContent = 'Lv.' + lv + ' · ' + u.title;
     $('modal-text').textContent = u.text;
@@ -271,7 +271,7 @@
       $('modal-kicker').textContent = '毛球攒满啦';
       $('modal-title').textContent = '解锁 · 毛毡小帽';
       $('modal-text').textContent = '用芝麻自己的毛做了一顶粉色小帽。点项圈可以给它戴上。';
-      $('modal-img').src = 'assets/hat.svg';
+      $('modal-img').src = 'assets/hat.webp';
       $('modal').hidden = false;
       audio.play('levelup');
     }, 900);

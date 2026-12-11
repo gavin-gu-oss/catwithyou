@@ -17,7 +17,7 @@
       layers: [{ src: 'assets/box.webp', x: 0.5, y: 0.92, w: 0.62 }] },
     { id: 'meal', title: '第一顿饭', caption: '吃得胡子上都是罐头', bg: ['#fde9e4', '#f4cfc4'], hint: '给芝麻换一次粮',
       when: function (s) { return s.stats.feeds >= 1; },
-      layers: [{ src: 'assets/cat-eat-1.webp', x: 0.6, y: 0.84, w: 0.7 }, { src: 'assets/bowl-can.svg', x: 0.28, y: 0.94, w: 0.38 }] },
+      layers: [{ src: 'assets/cat-eat-1.webp', x: 0.6, y: 0.84, w: 0.7 }, { src: 'assets/bowl-can.webp', x: 0.28, y: 0.94, w: 0.38 }] },
     { id: 'brush', title: '第一次梳毛', caption: '舒服到忘了自己是谁', bg: ['#efe6fb', '#dccdf2'], hint: '给芝麻梳一次毛',
       when: function (s) { return s.stats.brushes >= 1; },
       layers: [{ src: 'assets/cat-sleep-1.webp', x: 0.5, y: 0.8, w: 0.74 }, { src: 'assets/brush.webp', x: 0.62, y: 0.96, w: 0.5 }] },
@@ -26,10 +26,10 @@
       layers: [{ src: 'assets/grass-2.webp', x: 0.26, y: 0.94, w: 0.26 }, { src: 'assets/cat-eat-1.webp', x: 0.62, y: 0.86, w: 0.66 }] },
     { id: 'rub', title: '第一次蹭你', caption: '把脑袋拱进你的手心', bg: ['#fde6ec', '#f6c9d4'], hint: '亲密度升到 Lv.2',
       when: function (s) { return s.bond.lv >= 2; },
-      layers: [{ src: 'assets/cat-knead-1.webp', x: 0.5, y: 0.88, w: 0.7 }, { src: 'assets/heart.svg', x: 0.78, y: 0.32, w: 0.12 }, { src: 'assets/heart.svg', x: 0.86, y: 0.2, w: 0.08 }] },
+      layers: [{ src: 'assets/cat-knead-1.webp', x: 0.5, y: 0.88, w: 0.7 }, { src: 'assets/heart.webp', x: 0.78, y: 0.32, w: 0.12 }, { src: 'assets/heart.webp', x: 0.86, y: 0.2, w: 0.08 }] },
     { id: 'pets', title: '摸头专家', caption: '只给你一个人摸', bg: ['#fff1d9', '#f7dcae'], hint: '累计摸摸芝麻 10 次',
       when: function (s) { return s.stats.pets >= 10; },
-      layers: [{ src: 'assets/bed.svg', x: 0.5, y: 0.95, w: 0.9 }, { src: 'assets/cat-sleep-1.webp', x: 0.5, y: 0.84, w: 0.72 }] },
+      layers: [{ src: 'assets/bed.webp', x: 0.5, y: 0.95, w: 0.9 }, { src: 'assets/cat-sleep-1.webp', x: 0.5, y: 0.84, w: 0.72 }] },
     { id: 'hat', title: '毛毡小帽', caption: '用自己的毛做的帽子', bg: ['#fde4ea', '#f3c3cf'], hint: '攒满 10g 毛球',
       when: function (s) { return s.hat; },
       layers: [{ src: 'assets/cat-blink-1.webp', x: 0.5, y: 0.88, w: 0.78, hat: [23, 22] }] },
@@ -101,7 +101,7 @@
   function photoHTML(p, big) {
     var inner = p.layers.map(function (l) {
       var style = 'left:' + (l.x * 100) + '%;bottom:' + ((1 - l.y) * 100) + '%;width:' + (l.w * 100) + '%';
-      var hat = l.hat ? '<img class="ph-hat" src="assets/hat.svg" alt="" style="left:' + l.hat[0] + '%;top:' + l.hat[1] + '%">' : '';
+      var hat = l.hat ? '<img class="ph-hat" src="assets/hat.webp" alt="" style="left:' + l.hat[0] + '%;top:' + l.hat[1] + '%">' : '';
       return '<span class="ph-layer" style="' + style + '"><img src="' + l.src + '" alt="">' + hat + '</span>';
     }).join('');
     return '<div class="ph-shot" style="background:linear-gradient(160deg,' + p.bg[0] + ',' + p.bg[1] + ')">' + inner + '</div>';
@@ -222,7 +222,7 @@
     var ctx = c.getContext('2d');
     var serif = '"Songti SC", "STSong", "Noto Serif SC", serif';
     var sans = '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-    var srcs = photo.layers.map(function (l) { return l.src; }).concat(['assets/hat.svg', 'assets/heart.svg']);
+    var srcs = photo.layers.map(function (l) { return l.src; }).concat(['assets/hat.webp', 'assets/heart.webp']);
     return Promise.all(srcs.map(loadImg)).then(function () {
       // 底色 + 点点纹
       var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fbf4ea'); g.addColorStop(1, '#f1e2cd');
@@ -252,13 +252,13 @@
           ctx.drawImage(im, x, yb - h, w, h);
         });
         var hatL = photo.layers.filter(function (l) { return l.hat; })[0];
-        return imgCache['assets/hat.svg'].then(function (hat) {
+        return imgCache['assets/hat.webp'].then(function (hat) {
           if (hatL && hat) {
             // 小帽落点 = 猫图里头顶的位置（占猫图宽 / 高的百分比），帽宽约为猫图宽的 26%
             var catIm = ims[photo.layers.indexOf(hatL)];
             var w = hatL.w * pw, catH = w * (catIm ? catIm.naturalHeight / catIm.naturalWidth : 0.74);
             var x = px + hatL.x * pw - w / 2, top = py + hatL.y * ph - catH;
-            var hw = w * 0.26, hh = hw * (44 / 60);
+            var hw = w * 0.26, hh = hw * (hat.naturalHeight / hat.naturalWidth || 1.08);
             ctx.save(); ctx.translate(x + w * hatL.hat[0] / 100, top + catH * hatL.hat[1] / 100); ctx.rotate(-0.2);
             ctx.drawImage(hat, -hw / 2, -hh * 0.8, hw, hh); ctx.restore();
           }
