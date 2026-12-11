@@ -33,14 +33,22 @@
     });
 
     // 场景状态
-    var bowlImg = S.bowl.food <= 0.02 ? 'assets/bowl-empty.svg'
+    var bowlImg = S.bowl.food <= 0.02 ? 'assets/bowl-empty-v2.webp'
       : S.bowl.type === 'can' ? 'assets/bowl-can.svg'
       : S.bowl.type === 'freeze' ? 'assets/bowl-freeze.svg' : 'assets/bowl.svg';
     if ($('img-bowl').getAttribute('src') !== bowlImg) $('img-bowl').setAttribute('src', bowlImg);
-    $('sp-fountain').style.setProperty('--water', S.water.toFixed(2));
-    var grassImg = ['assets/grass-0.svg', 'assets/grass-1.svg', 'assets/grass.svg'][S.grass.stage];
+    var fountainImg = S.water < 0.15 ? 'assets/fountain-empty.webp' : 'assets/fountain.webp';
+    if ($('img-fountain').getAttribute('src') !== fountainImg) $('img-fountain').setAttribute('src', fountainImg);
+    // 猫草：土盆 → 发芽 → 茂盛；剪过之后回到第 0 阶段时显示剪短的草茬
+    var grassImg = S.grass.stage === 2 ? 'assets/grass-2.webp'
+      : S.grass.stage === 1 ? 'assets/grass-1.webp'
+      : S.grass.cut ? 'assets/grass-3.webp' : 'assets/grass-0.webp';
     if ($('img-grass').getAttribute('src') !== grassImg) $('img-grass').setAttribute('src', grassImg);
-    $('fur').style.setProperty('--fur', Math.min(1, S.fur / 10).toFixed(3));
+    // 梳下来的毛攒在托盘上：少时小毛球，过半换大毛球
+    var fur = Math.min(1, S.fur / 10), furImg = fur >= 0.5 ? 'assets/furball-l.webp' : 'assets/furball-m.webp';
+    if ($('fur').getAttribute('src') !== furImg) $('fur').setAttribute('src', furImg);
+    $('fur').style.setProperty('--fur', fur.toFixed(3));
+    $('fur').hidden = S.fur < 0.1;
     $('hat').hidden = !S.worn;
 
     // 需要照料时才亮标签
@@ -88,17 +96,8 @@
     fx.sparkle({ x: innerWidth / 2, y: innerHeight * 0.42 }, 14);
   }
 
-  // 猫咪醒来 / 反应
-  var wakeTimer = 0;
-  function catReact(ms) {
-    $('img-cat').src = 'assets/cat-awake.svg';
-    $('sp-cat').classList.add('awake');
-    clearTimeout(wakeTimer);
-    wakeTimer = setTimeout(function () {
-      $('img-cat').src = 'assets/cat.svg';
-      $('sp-cat').classList.remove('awake');
-    }, ms || 2600);
-  }
+  // 猫咪醒来 / 反应（逐帧动画在 cat.js）
+  function catReact(ms, anim) { CWY.cat.react(ms, anim); }
 
   // 轻语条
   var sayTimer = 0;
@@ -131,7 +130,7 @@
       audio.play('water'); CWY.buzz(10);
       fx.bounce($('sp-fountain'));
       fx.burst(fx.at($('sp-fountain'), 0.3), 'drop', 10);
-      catReact();
+      CWY.cat.visit('fountain', 3000);
       reward($('sp-fountain'), 'water', 4, pick(['清水添满啦，芝麻凑过来喝了好几口。', '咕嘟咕嘟，水流声让芝麻竖起了耳朵。']));
     },
 
@@ -141,7 +140,7 @@
     },
 
     pet: function () {
-      catReact(3200);
+      catReact(3200, S.bond.lv >= 3 ? 'knead' : 'awake');
       store.need('mood', 8);
       S.stats.pets++;
       audio.startPurr(); setTimeout(audio.stopPurr, 1800);
@@ -158,12 +157,12 @@
     grass: function () {
       var g = S.grass, el = $('sp-grass');
       if (g.stage === 2) {
-        g.stage = 0; g.progress = 0; g.wateredOn = '';
+        g.stage = 0; g.progress = 0; g.wateredOn = ''; g.cut = true;
         S.stats.grassCuts++;
         store.need('mood', 25); store.need('clean', 5);
         audio.play('snip'); CWY.buzz(15);
         fx.burst(fx.at(el, 0.3), 'leaf', 12);
-        catReact(3000);
+        CWY.cat.visit('grass', 3200);
         fx.hearts(fx.at($('sp-cat'), 0.25), 4);
         reward(el, 'grass', 10, '剪下一小把猫草，芝麻嚼得咔嚓咔嚓响。猫草会重新长出来的。');
         return;
@@ -171,7 +170,7 @@
       if (g.wateredOn === store.today()) { say('今天已经浇过水啦，明天再来看看它长高没有。'); fx.bounce(el); return; }
       g.wateredOn = store.today();
       g.progress += 1;
-      if (g.progress >= 2) { g.stage = Math.min(2, g.stage + 1); g.progress = 0; }
+      if (g.progress >= 2) { g.stage = Math.min(2, g.stage + 1); g.progress = 0; if (g.stage > 0) g.cut = false; }
       audio.play('water'); fx.burst(fx.at(el, 0.4), 'drop', 6); fx.bounce(el);
       var msg = g.stage === 2 ? '猫草长得茂盛啦！可以剪一把给芝麻了。'
               : g.stage === 1 ? '浇好水了，嫩芽冒出来了一点点。'
@@ -184,7 +183,7 @@
       t.target.x = Math.max(-1, Math.min(1, t.target.x + (Math.random() < 0.5 ? -0.35 : 0.35)));
       store.need('mood', 6);
       audio.play('pop');
-      catReact(2200);
+      catReact(2200, 'sit');
       reward($('post'), 'toy', 2, pick(['小老鼠晃起来了！芝麻的眼睛跟着左右转。', '芝麻伸爪拍了一下，没拍着，假装不在意。']));
     },
 
@@ -233,8 +232,8 @@
     var el = $('sp-bowl');
     fx.burst(fx.at(el, 0.1), type === 'freeze' ? 'cube' : 'kibble', 14);
     fx.bounce(el);
-    catReact(3000);
-    setTimeout(function () { fx.hearts(fx.at($('sp-cat'), 0.25), 3); }, 500);
+    CWY.cat.visit('bowl', 4000);
+    setTimeout(function () { fx.hearts(fx.at($('sp-cat'), 0.25), 3); }, 2500);
     reward(el, 'food', type === 'freeze' ? 6 : 4, f.line);
   }
 
@@ -244,6 +243,7 @@
     if (brushing) return;
     if (S.needs.clean > 95) { say('芝麻的毛已经顺顺的了，晚点再梳吧。'); return; }
     brushing = { prog: 0, last: null, dist: 0, purring: false };
+    CWY.cat.hold('awake'); // 梳毛时芝麻待在猫窝里
     CWY.lockDrag = true;
     document.body.classList.add('brushing');
     $('brush-bar').hidden = false;
@@ -260,6 +260,7 @@
     $('brush-bar').hidden = true;
     $('brush-cursor').style.opacity = 0;
     audio.stopPurr();
+    catReact(1200, 'awake');
     if (got < 0.15) { idleLine(); return; }
     S.stats.brushes++;
     var hatBefore = S.hat;
@@ -287,7 +288,7 @@
       var d = Math.hypot(p.x - brushing.last.x, p.y - brushing.last.y);
       brushing.dist += d;
       brushing.prog = Math.min(1, brushing.prog + d / 900);
-      if (!brushing.purring) { audio.startPurr(); brushing.purring = true; catReact(60000); }
+      if (!brushing.purring) { audio.startPurr(); brushing.purring = true; CWY.cat.hold('knead'); }
       if (brushing.dist > 55) {
         brushing.dist = 0;
         fx.fur(p);

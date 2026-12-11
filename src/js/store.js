@@ -16,10 +16,10 @@
 
   // 等级解锁（第二阶段先做文案 + 小帽；铃铛/家具后续接素材）
   var UNLOCKS = {
-    2: { title: '新的悄悄话', text: '芝麻开始给你写悄悄话了，留意墙上的「新来信」。', img: 'assets/heart.svg' },
-    3: { title: '会主动蹭你', text: '摸摸芝麻时，它会把脑袋拱进你手心。', img: 'assets/heart.svg' },
-    4: { title: '铃铛项圈（预告）', text: '项圈上的金铃铛擦亮了，下个版本可以换款式。', img: 'assets/collar.svg' },
-    5: { title: '芝麻的秘密基地', text: '纸箱成了芝麻最爱的地方，轻点纸箱会有惊喜。', img: 'assets/box.svg' }
+    2: { title: '新的悄悄话', text: '芝麻开始给你写悄悄话了，留意墙上的「新来信」。', img: 'assets/letter.webp' },
+    3: { title: '会主动蹭你', text: '摸摸芝麻时，它会把脑袋拱进你手心。', img: 'assets/cat-knead-1.webp' },
+    4: { title: '铃铛项圈（预告）', text: '项圈上的金铃铛擦亮了，下个版本可以换款式。', img: 'assets/collar.webp' },
+    5: { title: '芝麻的秘密基地', text: '纸箱成了芝麻最爱的地方，轻点纸箱会有惊喜。', img: 'assets/box.webp' }
   };
 
   var WHISPERS = [

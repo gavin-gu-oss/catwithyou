@@ -14,28 +14,28 @@
   var PHOTOS = [
     { id: 'day1', title: '初到新家', caption: '躲在纸箱里偷偷看你', bg: ['#f6e7d3', '#e8cfb0'],
       when: function () { return true; },
-      layers: [{ src: 'assets/box.svg', x: 0.5, y: 0.92, w: 0.62 }] },
+      layers: [{ src: 'assets/box.webp', x: 0.5, y: 0.92, w: 0.62 }] },
     { id: 'meal', title: '第一顿饭', caption: '吃得胡子上都是罐头', bg: ['#fde9e4', '#f4cfc4'], hint: '给芝麻换一次粮',
       when: function (s) { return s.stats.feeds >= 1; },
-      layers: [{ src: 'assets/cat-awake.svg', x: 0.46, y: 0.78, w: 0.7 }, { src: 'assets/bowl-can.svg', x: 0.7, y: 0.94, w: 0.38 }] },
+      layers: [{ src: 'assets/cat-eat-1.webp', x: 0.6, y: 0.84, w: 0.7 }, { src: 'assets/bowl-can.svg', x: 0.28, y: 0.94, w: 0.38 }] },
     { id: 'brush', title: '第一次梳毛', caption: '舒服到忘了自己是谁', bg: ['#efe6fb', '#dccdf2'], hint: '给芝麻梳一次毛',
       when: function (s) { return s.stats.brushes >= 1; },
-      layers: [{ src: 'assets/cat.svg', x: 0.5, y: 0.8, w: 0.74 }, { src: 'assets/brush.svg', x: 0.62, y: 0.96, w: 0.5 }] },
+      layers: [{ src: 'assets/cat-sleep-1.webp', x: 0.5, y: 0.8, w: 0.74 }, { src: 'assets/brush.webp', x: 0.62, y: 0.96, w: 0.5 }] },
     { id: 'grass', title: '猫草大丰收', caption: '咔嚓咔嚓，最爱这一口', bg: ['#e9f5df', '#cfe6bd'], hint: '把猫草养到茂盛再剪',
       when: function (s) { return s.stats.grassCuts >= 1; },
-      layers: [{ src: 'assets/grass.svg', x: 0.28, y: 0.94, w: 0.26 }, { src: 'assets/cat-awake.svg', x: 0.6, y: 0.84, w: 0.66 }] },
+      layers: [{ src: 'assets/grass-2.webp', x: 0.26, y: 0.94, w: 0.26 }, { src: 'assets/cat-eat-1.webp', x: 0.62, y: 0.86, w: 0.66 }] },
     { id: 'rub', title: '第一次蹭你', caption: '把脑袋拱进你的手心', bg: ['#fde6ec', '#f6c9d4'], hint: '亲密度升到 Lv.2',
       when: function (s) { return s.bond.lv >= 2; },
-      layers: [{ src: 'assets/cat-awake.svg', x: 0.5, y: 0.86, w: 0.76 }, { src: 'assets/heart.svg', x: 0.78, y: 0.32, w: 0.12 }, { src: 'assets/heart.svg', x: 0.86, y: 0.2, w: 0.08 }] },
+      layers: [{ src: 'assets/cat-knead-1.webp', x: 0.5, y: 0.88, w: 0.7 }, { src: 'assets/heart.svg', x: 0.78, y: 0.32, w: 0.12 }, { src: 'assets/heart.svg', x: 0.86, y: 0.2, w: 0.08 }] },
     { id: 'pets', title: '摸头专家', caption: '只给你一个人摸', bg: ['#fff1d9', '#f7dcae'], hint: '累计摸摸芝麻 10 次',
       when: function (s) { return s.stats.pets >= 10; },
-      layers: [{ src: 'assets/bed.svg', x: 0.5, y: 0.95, w: 0.9 }, { src: 'assets/cat.svg', x: 0.5, y: 0.84, w: 0.72 }] },
+      layers: [{ src: 'assets/bed.svg', x: 0.5, y: 0.95, w: 0.9 }, { src: 'assets/cat-sleep-1.webp', x: 0.5, y: 0.84, w: 0.72 }] },
     { id: 'hat', title: '毛毡小帽', caption: '用自己的毛做的帽子', bg: ['#fde4ea', '#f3c3cf'], hint: '攒满 10g 毛球',
       when: function (s) { return s.hat; },
-      layers: [{ src: 'assets/cat-awake.svg', x: 0.5, y: 0.88, w: 0.78, hat: true }] },
+      layers: [{ src: 'assets/cat-blink-1.webp', x: 0.5, y: 0.88, w: 0.78, hat: [23, 22] }] },
     { id: 'streak3', title: '三天的约定', caption: '每天都在门口等你', bg: ['#e4f0f7', '#c7deec'], hint: '连续打卡 3 天',
       when: function (s) { return s.streak >= 3; },
-      layers: [{ src: 'assets/collar.svg', x: 0.3, y: 0.94, w: 0.36 }, { src: 'assets/cat.svg', x: 0.6, y: 0.86, w: 0.66 }] }
+      layers: [{ src: 'assets/collar.webp', x: 0.3, y: 0.94, w: 0.36 }, { src: 'assets/cat-sleep-1.webp', x: 0.6, y: 0.86, w: 0.66 }] }
   ];
 
   // ---------- 悄悄话回话 ----------
@@ -101,7 +101,7 @@
   function photoHTML(p, big) {
     var inner = p.layers.map(function (l) {
       var style = 'left:' + (l.x * 100) + '%;bottom:' + ((1 - l.y) * 100) + '%;width:' + (l.w * 100) + '%';
-      var hat = l.hat ? '<img class="ph-hat" src="assets/hat.svg" alt="">' : '';
+      var hat = l.hat ? '<img class="ph-hat" src="assets/hat.svg" alt="" style="left:' + l.hat[0] + '%;top:' + l.hat[1] + '%">' : '';
       return '<span class="ph-layer" style="' + style + '"><img src="' + l.src + '" alt="">' + hat + '</span>';
     }).join('');
     return '<div class="ph-shot" style="background:linear-gradient(160deg,' + p.bg[0] + ',' + p.bg[1] + ')">' + inner + '</div>';
@@ -254,10 +254,13 @@
         var hatL = photo.layers.filter(function (l) { return l.hat; })[0];
         return imgCache['assets/hat.svg'].then(function (hat) {
           if (hatL && hat) {
-            var w = hatL.w * pw, catH = w * (120 / 190);
+            // 小帽落点 = 猫图里头顶的位置（占猫图宽 / 高的百分比），帽宽约为猫图宽的 26%
+            var catIm = ims[photo.layers.indexOf(hatL)];
+            var w = hatL.w * pw, catH = w * (catIm ? catIm.naturalHeight / catIm.naturalWidth : 0.74);
             var x = px + hatL.x * pw - w / 2, top = py + hatL.y * ph - catH;
-            ctx.save(); ctx.translate(x + w * 0.28, top - catH * 0.02); ctx.rotate(-0.2);
-            ctx.drawImage(hat, -w * 0.15, -w * 0.11, w * 0.3, w * 0.22); ctx.restore();
+            var hw = w * 0.26, hh = hw * (44 / 60);
+            ctx.save(); ctx.translate(x + w * hatL.hat[0] / 100, top + catH * hatL.hat[1] / 100); ctx.rotate(-0.2);
+            ctx.drawImage(hat, -hw / 2, -hh * 0.8, hw, hh); ctx.restore();
           }
           ctx.restore();
           // 照片下的手写标题
@@ -364,7 +367,7 @@
     $('modal-title').textContent = '已连续陪伴 ' + s.streak + ' 天';
     $('modal-text').textContent = s.streak >= 7 ? '一整周都在，芝麻已经把你当成家人了。'
       : '再连续 ' + (7 - s.streak) + ' 天，芝麻会给你准备一个惊喜。';
-    $('modal-img').src = 'assets/collar.svg';
+    $('modal-img').src = 'assets/collar.webp';
     $('modal').hidden = false;
     audio.play('tap');
   });
