@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Cat With You · 视差原型</title>
-  <meta name="claude:search" content="A cozy isometric wooden diorama of a cat's room under a glass case, rendered in real CSS 3D so tilting the phone or dragging turns the room. A calico cat sleeps in a knitted bed among a water fountain, food bowl, brush, cat grass and scratching post, with a cream-coloured status card and bottom navigation.">
+  <meta name="claude:search" content="A cozy isometric wooden diorama of a cat's room under a glass case, rendered in real CSS 3D so tilting the phone or dragging turns the room. A calico cat sleeps in a knitted bed among a water fountain, food bowl, brush, cat grass and scratching post and a cream-coloured status card; every feature opens by tapping objects in the room (the corkboard opens the photo wall).">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <div class="top-row">
       <div>
         <h1>Cat With You <span class="hearts">♥</span></h1>
-        <p class="meta" id="meta">芝麻 · 第 1 天 · 1.20kg</p>
+        <p class="meta" id="meta" role="button" tabindex="0" title="连续陪伴天数">芝麻 · 第 1 天 · 1.20kg</p>
       </div>
       <div class="icons">
         <button class="round" id="btn-sound" type="button" aria-label="音效">
@@ -43,8 +43,8 @@
           <div class="slab" style="--i:1"></div><div class="slab" style="--i:2"></div><div class="slab" style="--i:3"></div>
           <div class="slab" style="--i:4"></div><div class="slab" style="--i:5"></div><div class="slab" style="--i:6"></div>
           <div id="floor"></div>
-          <div id="wall-l" class="wall"></div>
-          <div id="wall-r" class="wall"><button class="letter" type="button" data-act="letter">✉ 新来信</button></div>
+          <div id="wall-l" class="wall"><button type="button" class="wall-hot" id="hot-window" data-act="window" aria-label="窗户" style="left:66px;top:20px;width:108px;height:92px"></button></div>
+          <div id="wall-r" class="wall"><button type="button" class="wall-hot" id="hot-board" data-act="wall" aria-label="照片墙" style="left:144px;top:34px;width:76px;height:58px"></button><button type="button" class="wall-hot" id="sp-shelf" data-act="food" aria-label="罐头置物架" style="left:40px;top:44px;width:76px;height:48px"><img src="assets/shelf-cans.webp" alt=""></button><button class="letter" type="button" data-act="letter">✉ 新来信</button></div>
 
           <div class="sp tap" id="sp-fountain" data-act="water" style="--x:40;--y:178;--w:62"><img id="img-fountain" src="assets/fountain.webp" alt="饮水机"></div>
           <div class="sp tap" id="sp-bowl" data-act="food" style="--x:92;--y:214;--w:54"><img id="img-bowl" src="assets/bowl.svg" alt="食盆"></div>
@@ -58,7 +58,6 @@
           <div class="sp tap" id="sp-box" data-act="box" style="--x:232;--y:58;--w:60"><img src="assets/box.webp" alt="纸箱"></div>
           <div class="sp tap" id="sp-brush" data-act="brush" style="--x:168;--y:212;--w:76"><img src="assets/brush-clean.webp" alt="木梳托盘"><img class="fur" id="fur" src="assets/furball-m.webp" alt="攒下的毛球"></div>
           <div class="sp tap" id="sp-grass" data-act="grass" style="--x:212;--y:160;--w:38"><img id="img-grass" src="assets/grass-2.webp" alt="猫草"></div>
-          <div class="sp" id="sp-shelf" style="--x:92;--y:26;--w:62;--lift:81"><img src="assets/shelf-cans.webp" alt="罐头置物架"></div>
           <div class="sp tap" id="sp-collar" data-act="collar" style="--x:226;--y:112;--w:48"><img src="assets/collar.webp" alt="项圈"></div>
 
           <button type="button" class="sp lbl" id="lbl-water" data-act="water" style="--x:40;--y:178;--lift:42"><i class="dot"></i><span>添水</span></button>
@@ -88,13 +87,6 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span id="hint-text">芝麻正在打呼噜，试试轻点房间里的物品或晃动手机～</span>
   </div>
-
-  <nav class="card tabs">
-    <button type="button" class="tab on"><svg viewBox="0 0 32 32"><path d="M5 15L16 6l11 9M8 13v13h16V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 26v-7h6v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>小屋</button>
-    <button type="button" class="tab" id="tab-wall"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 16h22M12.3 6v20M19.6 6v20" stroke="currentColor" stroke-width="1.8"/></svg>照片墙</button>
-    <button type="button" class="tab" data-msg="图鉴在后续阶段上线"><svg viewBox="0 0 32 32"><path d="M7 5h16a2 2 0 0 1 2 2v20H9a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 15l1.5-3 2 2h1l2-2 1.5 3v2a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>图鉴</button>
-    <button type="button" class="tab" id="tab-checkin"><svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 13h22M11 4v6M21 4v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="21" r="2.2" fill="currentColor"/><circle cx="12.5" cy="17.5" r="1.2" fill="currentColor"/><circle cx="19.5" cy="17.5" r="1.2" fill="currentColor"/></svg>打卡</button>
-  </nav>
 </div>
 
 <div id="fx" aria-hidden="true"></div>

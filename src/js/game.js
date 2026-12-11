@@ -211,6 +211,23 @@
 
     letter: function () {
       if (CWY.photos) CWY.photos.readNext();
+    },
+
+    // 右墙软木板 = 照片墙
+    wall: function () {
+      audio.play('tap');
+      if (CWY.photos) CWY.photos.open();
+    },
+
+    // 左墙窗户：随时段的一句氛围话
+    window: function (el) {
+      audio.play('sparkle');
+      fx.sparkle(fx.at(el, 0.5), 6);
+      var h = new Date().getHours();
+      say(h < 6 || h >= 19 ? '窗外亮起了路灯，芝麻在你身边很安心。'
+        : h < 11 ? '早晨的阳光斜斜照进来，芝麻眯起了眼睛。'
+        : h < 16 ? '午后的光暖洋洋的，适合一起打个盹。'
+        : '傍晚的风吹动了窗帘，芝麻的胡子动了动。');
     }
   };
 
