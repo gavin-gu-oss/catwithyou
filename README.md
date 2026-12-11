@@ -2,6 +2,14 @@
 
 小红书小工具：陀螺仪 3D 微缩猫屋 + 场景直触养成。纯 HTML/CSS/JS，无构建、无依赖、完全离线。
 
+## 试玩
+**👉 https://gavin-gu-oss.github.io/catwithyou/**
+
+- 手机浏览器打开上面的链接，左右前后倾斜手机就能转着看小屋；iPhone 第一次会弹出「允许访问动作与方向」，点允许
+- 点房间里的东西照顾芝麻：饮水机添水、食盆换粮、托盘梳毛、猫草浇水和剪草、点猫摸摸
+- 存档在本机浏览器里，换手机可以在照片墙底部用存档码恢复
+- 电脑上用鼠标拖动转小屋；每次合并到 `main` 会自动更新这个链接
+
 ## 运行
 ```bash
 cd src && python3 -m http.server 8000   # 浏览器打开 http://localhost:8000
@@ -9,8 +17,9 @@ bash scripts/check-package.sh           # 按小工具规范自检并打包 dist
 python3 tools/gen_placeholder_assets.py # 重新生成占位 SVG 素材
 ```
 真机陀螺仪需要 HTTPS。电脑上可用鼠标拖动转动小屋。
+合并到 `main` 后由 `.github/workflows/pages.yml` 自动发布到 `gh-pages`（也就是上面的试玩链接）。
 
-在线试玩（手机打开）：https://gavin-gu-oss.github.io/catwithyou/ ——合并到 `main` 后由 `.github/workflows/pages.yml` 自动发布到 `gh-pages`。
+测试：`npm install && npm test`（jsdom 冒烟测试，检查换图和芝麻的动作，不渲染画面）。
 
 ## 目录
 | 路径 | 说明 |
@@ -20,8 +29,10 @@ python3 tools/gen_placeholder_assets.py # 重新生成占位 SVG 素材
 | `src/js/store.js` | 养成数值、时间流逝、本地存档、等级与解锁、悄悄话 |
 | `src/js/game.js` | 互动玩法：添水、换粮、梳毛、猫草、逗玩、纸箱、项圈、来信、打卡 |
 | `src/js/photos.js` | 照片墙成长抓拍、悄悄话回信、分享明信片（canvas 生成）、存档码导出/恢复 |
+| `src/js/cat.js` | 芝麻的逐帧动画和走动：睡觉、眨眼、坐、吃、踩奶、伸懒腰、走路，缺水缺粮时自己去等 |
 | `src/js/fx.js` `src/js/audio.js` | 粒子特效；WebAudio 合成音效 + 震动 |
-| `src/assets/` | 占位 SVG（替换规格见 `docs/asset-spec.md`） |
+| `src/assets/` | 第二批分层素材（WebP）+ 少量占位 SVG（下一批规格见 `docs/assets-batch3.md`） |
+| `tests/smoke.js` | jsdom 冒烟测试 |
 | `docs/` | 原型记录、素材规格 |
 
 ## 养成数值（第二阶段）
