@@ -1,0 +1,12 @@
+{
+  "name": "catwithyou",
+  "private": true,
+  "description": "Cat With You · 小红书小工具（纯 HTML/CSS/JS，src/ 直接打包，无构建）",
+  "scripts": {
+    "test": "node tests/smoke.js",
+    "check": "bash scripts/check-package.sh"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

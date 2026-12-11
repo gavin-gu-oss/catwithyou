@@ -44,6 +44,9 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  window.CWY = window.CWY || {};
+  window.CWY.tilt = state;
+  window.CWY.toast = function (m) { toast(m); };
   var room = $('room'), rig = $('rig'), stage = $('stage');
   var mice = Array.prototype.slice.call(document.querySelectorAll('.mouse'));
   var swing = { a: 0, v: 0 };
@@ -136,8 +139,7 @@
   function setMode(m) {
     if (state.forceDrag) m = 'drag';
     state.mode = m;
-    $('hint-text').textContent = m === 'gyro' ? '芝麻正在打呼噜，试试轻点房间里的物品或晃动手机～'
-                                              : '芝麻正在打呼噜，用手指拖一拖，转着看看小屋～';
+    if (window.CWY.onModeChange) window.CWY.onModeChange(m);
   }
 
   function recalibrate() {
@@ -152,7 +154,7 @@
   stage.addEventListener('pointerdown', function (e) {
     pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
     state.dragOrigin = { x: state.target.x, y: state.target.y };
-    var onButton = e.target.closest && e.target.closest('button');
+    var onButton = e.target.closest && e.target.closest('button, [data-act]');
     if (!onButton) {
       var now = Date.now();
       if (now - lastTap < 300) { recalibrate(); toast('已重新校准中心'); }
@@ -160,7 +162,7 @@
     }
   });
   stage.addEventListener('pointermove', function (e) {
-    if (!pointer || e.pointerId !== pointer.id) return;
+    if (!pointer || e.pointerId !== pointer.id || window.CWY.lockDrag) return;
     var mx = e.clientX - pointer.x, my = e.clientY - pointer.y;
     if (!state.dragging) {
       if (Math.hypot(mx, my) < 6) return;
@@ -177,9 +179,11 @@
     pointer = null;
     if (!state.dragging) return;
     state.dragging = false;
+    window.CWY.lastDragEnd = Date.now();
     // 陀螺仪模式下松手：以当前姿态为新中心，避免画面跳回
     if (state.mode === 'gyro') recalibrate();
   }
+  window.CWY.isDragging = function () { return state.dragging; };
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
 
@@ -304,13 +308,6 @@
     cfg.turn = 7;
     $('turn').value = 7; $('o-turn').textContent = '7';
   }
-
-  // 物品标签 / 新来信 / 导航：第一阶段只给反馈提示
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-msg]');
-    if (b && !state.dragging) toast(b.getAttribute('data-msg'));
-  });
-  $('btn-sound').addEventListener('click', function () { toast('呼噜声、倒粮声在第二阶段加入'); });
 
   // 小屋按舞台大小缩放（设计基准：投影宽约 360px、高约 430px）
   function fit() {
