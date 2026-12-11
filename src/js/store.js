@@ -17,9 +17,9 @@
   // 等级解锁（第二阶段先做文案 + 小帽；铃铛/家具后续接素材）
   var UNLOCKS = {
     2: { title: '新的悄悄话', text: '芝麻开始给你写悄悄话了，留意墙上的「新来信」。', img: 'assets/letter.webp' },
-    3: { title: '会主动蹭你', text: '摸摸芝麻时，它会把脑袋拱进你手心。', img: 'assets/cat-knead-1.webp' },
-    4: { title: '铃铛项圈（预告）', text: '项圈上的金铃铛擦亮了，下个版本可以换款式。', img: 'assets/collar.webp' },
-    5: { title: '芝麻的秘密基地', text: '纸箱成了芝麻最爱的地方，轻点纸箱会有惊喜。', img: 'assets/box.webp' }
+    3: { title: '会主动撒娇', text: '摸摸芝麻时，它会踩奶，还会翻身露出肚皮。', img: 'assets/cat-belly.webp' },
+    4: { title: '项圈换款', text: '点地上的项圈，可以给芝麻换红色皮项圈或蓝色小花领巾。', img: 'assets/collar-2.webp' },
+    5: { title: '芝麻的秘密基地', text: '纸箱成了芝麻最爱的地方，轻点纸箱看看它藏了什么。', img: 'assets/box-cat-2.webp' }
   };
 
   var WHISPERS = [
@@ -52,6 +52,8 @@
       fur: 0,           // 毛球克数
       hat: false,
       worn: false,
+      collar: 0,        // 项圈款式（Lv.4 解锁换款）
+      treasureOn: '',   // Lv.5 纸箱宝贝当天看过没有
       caps: { day: today(), used: {} },
       checkinOn: '',
       streak: 0,

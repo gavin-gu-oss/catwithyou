@@ -1,5 +1,5 @@
 /*
- * 芝麻的动作：用第二批 WebP 帧做逐帧动画，并能在小屋里走到食盆 / 饮水机 / 猫草旁边
+ * 芝麻的动作：用第二批和第四批 WebP 帧做逐帧动画，并能在小屋里走到食盆 / 饮水机 / 猫草旁边
  *
  * 所有猫帧是同一缩放比（以 cat-sleep 860×540 = 地板上 108 个单位宽为准），底边中点 = 落地点，
  * 所以换动作时只改宽度 --w 和图片，位置不跳。帧路径全部写全，打包检查才能核对文件是否存在。
@@ -27,8 +27,23 @@
     stretch: { w: 694, h: 766, fps: 3, loop: false, hat: [[33, 31], [25, 50], [24, 55], [33, 31]],
       frames: ['assets/cat-stretch-1.webp', 'assets/cat-stretch-2.webp', 'assets/cat-stretch-3.webp', 'assets/cat-stretch-4.webp'] },
     walk: { w: 644, h: 590, fps: 8, loop: true, faceRight: true, hat: [70, 28],
-      frames: ['assets/cat-walk-1.webp', 'assets/cat-walk-2.webp', 'assets/cat-walk-3.webp', 'assets/cat-walk-4.webp'] }
+      frames: ['assets/cat-walk-1.webp', 'assets/cat-walk-2.webp', 'assets/cat-walk-3.webp', 'assets/cat-walk-4.webp'] },
+    // 第四批：玩耍、蹭蹭、翻肚皮、打哈欠、喝水、嚼猫草、舔毛
+    play: { w: 512, h: 634, fps: 3, loop: true, hat: [[42, 16], [42, 16], [56, 16], [42, 16]],
+      frames: ['assets/cat-play-1.webp', 'assets/cat-play-2.webp', 'assets/cat-play-3.webp', 'assets/cat-play-2.webp'] },
+    rub: { w: 790, h: 600, fps: 2.5, loop: true, hat: [22, 19],
+      frames: ['assets/cat-rub-1.webp', 'assets/cat-rub-2.webp'] },
+    belly: { w: 784, h: 502, fps: 1, loop: true, hat: [17, 30], frames: ['assets/cat-belly.webp'] },
+    yawn: { w: 792, h: 586, fps: 1, loop: true, hat: [24, 20], frames: ['assets/cat-yawn.webp'] },
+    drink: { w: 772, h: 480, fps: 3, loop: true, hat: [20, 34],
+      frames: ['assets/cat-drink-1.webp', 'assets/cat-drink-2.webp'] },
+    chew: { w: 504, h: 634, fps: 3, loop: true, hat: [40, 14],
+      frames: ['assets/cat-chew-1.webp', 'assets/cat-chew-2.webp'] },
+    groom: { w: 506, h: 636, fps: 2, loop: true, hat: [[40, 14], [37, 15]],
+      frames: ['assets/cat-groom-1.webp', 'assets/cat-groom-2.webp'] }
   };
+  // 在哪儿吃喝用哪个动作
+  var VISIT_ANIM = { fountain: 'drink', grass: 'chew', bowl: 'eat' };
 
   // 地板坐标（落地点）。BED 和 index.html 里 #sp-cat 的初始位置一致
   var SPOTS = {
@@ -90,6 +105,7 @@
   // 每一步：{ anim, ms }（循环动作放 ms 毫秒）或 { anim }（非循环，放完一遍）或 { walk: spot }
   function run(steps, done, kind) {
     stop();
+    unhide();
     var token = st.seq = {};
     st.seqKind = kind || '';
     var i = 0;
@@ -139,7 +155,7 @@
     }
     if (!atBed()) moveTo(SPOTS.bed, 0);
     st.flip = false;
-    run([{ anim: anim || 'awake', ms: ms || 2600 }, { anim: 'blink' }], sleep);
+    run([{ anim: anim || 'awake', ms: ms || 2600 }, { anim: 'yawn', ms: 900 }], sleep);
   }
 
   // 起身 → 走过去 → 吃/喝 → 走回来 → 坐一下 → 睡
@@ -149,9 +165,11 @@
     if (!away) st.flip = false;
     run((away ? [] : [{ anim: 'stretch' }]).concat([
       { walk: spot },
-      { anim: 'eat', face: 'left', ms: ms || 3600 },
+      { anim: VISIT_ANIM[spot] || 'eat', face: 'left', ms: ms || 3600 },
       { walk: 'bed' },
-      { anim: 'sit', face: 'left', ms: 900 }
+      // 吃完饭回窝里舔舔爪子，喝水 / 嚼草后坐一下，然后打个哈欠睡觉
+      spot === 'bowl' ? { anim: 'groom', face: 'left', ms: 2000 } : { anim: 'sit', face: 'left', ms: 900 },
+      { anim: 'yawn', ms: 900 }
     ]), sleep);
   }
 
@@ -172,6 +190,7 @@
   // 一直保持某个动作（梳毛时用），并且确保在猫窝里
   function hold(anim) {
     stop();
+    unhide();
     st.flip = false;
     moveTo(SPOTS.bed, 0);
     setAnim(anim);
@@ -197,19 +216,36 @@
     requestAnimationFrame(tick);
   }
 
-  // 睡觉时偶尔睁眼看一下
+  // 睡觉时偶尔睁眼看一下，或者坐起来舔舔毛
   setInterval(function () {
-    if (document.hidden || st.seq || st.set !== 'sleep' || Math.random() > 0.35) return;
-    run([{ anim: 'blink' }, { anim: 'awake', ms: 1400 }, { anim: 'blink' }], sleep);
+    if (document.hidden || st.seq || st.set !== 'sleep' || hidden || Math.random() > 0.35) return;
+    if (Math.random() < 0.4) run([{ anim: 'groom', ms: 2600 }, { anim: 'yawn', ms: 900 }], sleep);
+    else run([{ anim: 'blink' }, { anim: 'awake', ms: 1400 }, { anim: 'blink' }], sleep);
   }, 20000);
+
+  // 钻进纸箱：小屋里的芝麻先藏起来 ms 毫秒（纸箱换成有猫的图由 game.js 负责）
+  var hidden = false, hideTimer = 0;
+  function hide(ms) {
+    if (st.seq) return false;
+    hidden = true;
+    sp.classList.add('away');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { hidden = false; sp.classList.remove('away'); }, ms || 2600);
+    return true;
+  }
+  function unhide() {
+    if (!hidden) return;
+    hidden = false; clearTimeout(hideTimer); sp.classList.remove('away');
+  }
 
   moveTo(SPOTS.bed, 0);
   setAnim('sleep');
   requestAnimationFrame(tick);
 
   CWY.cat = {
-    react: react, visit: visit, wait: wait, hold: hold, sleep: sleep,
+    react: react, visit: visit, wait: wait, hold: hold, sleep: sleep, hide: hide,
     get busy() { return !!st.seq; },
+    get hidden() { return hidden; },
     get waiting() { return st.seqKind === 'wait' && !!st.seq; },
     get state() { return { anim: st.set, frame: st.frame, flip: st.flip, x: st.pos.x, y: st.pos.y }; },
     SETS: SETS, SPOTS: SPOTS

@@ -50,6 +50,11 @@
     $('fur').style.setProperty('--fur', fur.toFixed(3));
     $('fur').hidden = S.fur < 0.1;
     $('hat').hidden = !S.worn;
+    var collarImg = COLLARS[S.collar] ? COLLARS[S.collar].img : COLLARS[0].img;
+    if ($('img-collar').getAttribute('src') !== collarImg) $('img-collar').setAttribute('src', collarImg);
+    // 晚上 7 点到早上 6 点：窗外换成夜景，屋里暗一点
+    var night = isNight();
+    if (document.body.classList.contains('night') !== night) document.body.classList.toggle('night', night);
 
     // 需要照料时才亮标签
     var wateredToday = S.grass.wateredOn === store.today();
@@ -62,6 +67,14 @@
     document.querySelector('.letter').hidden = !store.unreadWhisper();
   }
   function show(id, on) { $(id).classList.toggle('off', !on); }
+  function isNight(d) { var h = (d || new Date()).getHours(); return h >= 19 || h < 6; }
+
+  // 项圈款式：亲密度 Lv.4 解锁换款
+  var COLLARS = [
+    { img: 'assets/collar.webp', name: '米色编织项圈' },
+    { img: 'assets/collar-2.webp', name: '红色皮项圈' },
+    { img: 'assets/collar-3.webp', name: '蓝色小花领巾' }
+  ];
 
   // ---------- 奖励 ----------
   function reward(el, key, xp, text) {
@@ -140,15 +153,17 @@
     },
 
     pet: function () {
-      catReact(3200, S.bond.lv >= 3 ? 'knead' : 'awake');
+      // Lv.3 以后会踩奶、翻肚皮；之前眯着眼蹭蹭你
+      var anim = S.bond.lv >= 3 ? pick(['knead', 'rub', 'belly']) : 'rub';
+      catReact(3200, anim);
       store.need('mood', 8);
       S.stats.pets++;
       audio.startPurr(); setTimeout(audio.stopPurr, 1800);
       CWY.buzz([8, 30, 8]);
       fx.hearts(fx.at($('sp-cat'), 0.25), 5);
-      var lines = S.bond.lv >= 3
-        ? ['芝麻把脑袋拱进你的手心，呼噜声更大了。', '芝麻翻了个身，露出软软的肚皮。']
-        : ['芝麻眯起眼睛，轻轻蹭了蹭你。', '芝麻打了个哈欠，又安心地睡了。'];
+      var lines = anim === 'belly' ? ['芝麻翻了个身，露出软软的肚皮。', '芝麻四脚朝天，等你再摸摸肚子。']
+        : anim === 'knead' ? ['芝麻把脑袋拱进你的手心，呼噜声更大了。', '芝麻踩起了奶，小爪子一张一合。']
+        : ['芝麻眯起眼睛，轻轻蹭了蹭你。', '芝麻舒服得眯成一条缝，又打了个哈欠。'];
       reward($('sp-cat'), 'pet', 3, pick(lines));
     },
 
@@ -183,30 +198,44 @@
       t.target.x = Math.max(-1, Math.min(1, t.target.x + (Math.random() < 0.5 ? -0.35 : 0.35)));
       store.need('mood', 6);
       audio.play('pop');
-      catReact(2200, 'sit');
+      catReact(2400, 'play');
       reward($('post'), 'toy', 2, pick(['小老鼠晃起来了！芝麻的眼睛跟着左右转。', '芝麻伸爪拍了一下，没拍着，假装不在意。']));
     },
 
     box: function () {
-      fx.bounce($('sp-box'));
+      var el = $('sp-box'), lv5 = S.bond.lv >= 5;
+      fx.bounce(el);
       audio.play('meow');
       store.need('mood', 4);
-      var lines = S.bond.lv >= 5
+      // 芝麻不忙的时候，从窝里消失，钻进纸箱探出头来
+      if (CWY.cat.hide(2800)) {
+        $('img-box').setAttribute('src', lv5 ? 'assets/box-cat-2.webp' : 'assets/box-cat-1.webp');
+        clearTimeout(boxTimer);
+        boxTimer = setTimeout(function () { $('img-box').setAttribute('src', 'assets/box.webp'); }, 2800);
+      }
+      var lines = lv5
         ? ['纸箱里藏着芝麻的宝贝：一颗毛球、一根羽毛，还有你掉的发圈。']
         : ['纸箱的洞里探出一对耳朵，又缩回去了。', '纸箱里传来窸窸窣窣的声音……'];
-      reward($('sp-box'), 'box', 2, pick(lines));
+      reward(el, 'box', 2, pick(lines));
+      // Lv.5：每天第一次点纸箱，芝麻给你看它的宝贝
+      if (lv5 && S.treasureOn !== store.today()) {
+        S.treasureOn = store.today(); store.save();
+        setTimeout(function () {
+          $('modal-kicker').textContent = '秘密基地';
+          $('modal-title').textContent = '芝麻的宝贝';
+          $('modal-text').textContent = '一颗自己的毛球、一根羽毛，还有你掉的发圈。它全都藏在这里。';
+          $('modal-img').src = 'assets/box-treasure.webp';
+          $('modal').hidden = false;
+          audio.play('sparkle');
+        }, 1200);
+      }
     },
 
     collar: function () {
       fx.bounce($('sp-collar'));
       audio.play('tap');
-      if (S.hat) {
-        S.worn = !S.worn; store.save(); render();
-        say(S.worn ? '给芝麻戴上了毛毡小帽，它歪着头看你。' : '小帽先收起来啦。');
-        if (S.worn) fx.sparkle(fx.at($('sp-cat'), 0.2), 6);
-      } else {
-        say('项圈铭牌上刻着「Zhima」。梳毛攒满 10g 毛球，就能做一顶毛毡小帽。');
-      }
+      if (S.hat || S.bond.lv >= 4) { openWardrobe(); return; }
+      say('项圈铭牌上刻着「Zhima」。梳毛攒满 10g 毛球能做毛毡小帽，亲密度 Lv.4 可以换项圈。');
     },
 
     letter: function () {
@@ -235,6 +264,37 @@
     CWY.cat.visit('bowl', 4000);
     setTimeout(function () { fx.hearts(fx.at($('sp-cat'), 0.25), 3); }, 2500);
     reward(el, 'food', type === 'freeze' ? 6 : 4, f.line);
+  }
+
+  var boxTimer = 0;
+
+  // ---------- 项圈和小帽 ----------
+  function openWardrobe() {
+    var lvOk = S.bond.lv >= 4;
+    $('wardrobe-list').innerHTML = COLLARS.map(function (c, i) {
+      var locked = i > 0 && !lvOk, on = (S.collar || 0) === i;
+      return '<button type="button" class="food' + (on ? ' on' : '') + '" data-collar="' + i + '"' + (locked ? ' disabled' : '') + '>' +
+        '<img src="' + c.img + '" alt=""><b>' + c.name + '</b><small>' + (locked ? 'Lv.4 解锁' : on ? '戴着呢' : '换上') + '</small></button>';
+    }).join('');
+    var hb = $('wardrobe-hat');
+    hb.hidden = !S.hat;
+    hb.textContent = S.worn ? '摘下毛毡小帽' : '戴上毛毡小帽';
+    $('wardrobe').hidden = false;
+  }
+  function pickCollar(i) {
+    if (i > 0 && S.bond.lv < 4) return;
+    $('wardrobe').hidden = true;
+    if ((S.collar || 0) === i) return;
+    S.collar = i; store.save(); render();
+    fx.bounce($('sp-collar')); fx.sparkle(fx.at($('sp-collar'), 0.3), 6);
+    audio.play('pop');
+    say('给芝麻换上了' + COLLARS[i].name + '，铃铛叮叮响。');
+  }
+  function toggleHat() {
+    $('wardrobe').hidden = true;
+    S.worn = !S.worn; store.save(); render();
+    say(S.worn ? '给芝麻戴上了毛毡小帽，它歪着头看你。' : '小帽先收起来啦。');
+    if (S.worn) fx.sparkle(fx.at($('sp-cat'), 0.2), 6);
   }
 
   // ---------- 梳毛模式 ----------
@@ -321,6 +381,14 @@
   Array.prototype.forEach.call(document.querySelectorAll('.food'), function (b) {
     b.addEventListener('click', function (e) { e.stopPropagation(); feed(b.getAttribute('data-food')); });
   });
+  $('wardrobe-list').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var b = e.target.closest && e.target.closest('[data-collar]');
+    if (b && !b.disabled) pickCollar(+b.getAttribute('data-collar'));
+  });
+  $('wardrobe-hat').addEventListener('click', function (e) { e.stopPropagation(); toggleHat(); });
+  $('wardrobe-close').addEventListener('click', function (e) { e.stopPropagation(); $('wardrobe').hidden = true; });
+  $('wardrobe').addEventListener('click', function (e) { if (e.target === $('wardrobe')) $('wardrobe').hidden = true; });
   $('sheet-close').addEventListener('click', function (e) { e.stopPropagation(); $('sheet').hidden = true; });
   $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) $('sheet').hidden = true; });
   $('modal-ok').addEventListener('click', function (e) { e.stopPropagation(); $('modal').hidden = true; });
@@ -343,7 +411,7 @@
   $('btn-reset').addEventListener('click', function () { store.reset(); S = store.s; render(); idleLine(); toast('存档已重置'); });
 
   // 给照片墙等模块用
-  CWY.game = { reward: reward, render: render, say: say, catReact: catReact, levelUp: levelUp };
+  CWY.game = { reward: reward, render: render, say: say, catReact: catReact, levelUp: levelUp, isNight: isNight, COLLARS: COLLARS };
 
   // ---------- 启动 ----------
   var away = store.load();

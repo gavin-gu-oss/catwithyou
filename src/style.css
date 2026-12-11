@@ -308,3 +308,16 @@ body.brushing .lbl, body.brushing .tip { opacity: 0 !important; pointer-events: 
 .pc-tip { margin: 0; font-size: 12px; color: var(--ink-2); }
 .pc-code { margin: 6px 0 14px; font-size: 11px; color: var(--ink-2); word-break: break-all; }
 .pc-code b { font: 11px ui-monospace, Menlo, monospace; color: var(--ink); user-select: all; -webkit-user-select: all; }
+
+/* 第四批：芝麻钻进纸箱时小屋里先藏起来 */
+.cat.away { opacity: 0; pointer-events: none; }
+/* 项圈和小帽 */
+.food.on { box-shadow: 0 0 0 2px var(--pink), 0 3px 10px rgba(240,107,127,.25); }
+.food:disabled { opacity: .5; }
+.primary.wide { margin-top: 14px; }
+.primary[hidden] { display: none; }
+/* 夜间（19:00–6:00）：窗外换夜景，屋里罩一层暖暗的光 */
+body.night #wall-l { background-image: linear-gradient(rgba(40, 30, 64, .18), rgba(40, 30, 64, .18)), url(assets/wall-left-night.webp); }
+body.night #wall-r { background-image: linear-gradient(rgba(40, 30, 64, .22), rgba(40, 30, 64, .22)), url(assets/wall-right.webp); }
+body.night #floor { background-image: linear-gradient(rgba(40, 30, 64, .2), rgba(40, 30, 64, .2)), url(assets/floor.webp); }
+body.night .sp > img { filter: brightness(.9) saturate(.95); }
