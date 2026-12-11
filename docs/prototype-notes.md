@@ -2,12 +2,12 @@
 
 按效果图重做：真 CSS 3D 等距小屋（地板 + 两面墙 + 玻璃罩），物件为始终面向镜头的 billboard。倾斜手机或拖动 = 转动小屋环顾。纯 HTML/CSS/JS，无构建、无依赖。
 
-素材替换见 [AGY-ASSET-SPEC.md](AGY-ASSET-SPEC.md)。
+素材替换见 [asset-spec.md](asset-spec.md)，第二批素材的处理结果见 [assets-batch2.md](assets-batch2.md)。
 
 ## 运行
-- 本地：`python3 -m http.server 8000` 后用浏览器打开（电脑上可用鼠标拖动）
+- 本地：在 `src/` 目录里 `python3 -m http.server 8000` 后用浏览器打开（电脑上可用鼠标拖动）
 - 真机陀螺仪必须在 **HTTPS** 下（或 localhost），否则浏览器不发方向事件，会自动降级为拖拽
-- 打包：`bash check-package.sh` → 自检规范并生成 `catwithyou-parallax.zip`
+- 打包：`bash scripts/check-package.sh` → 自检规范（含引用素材是否存在、素材体积预算）并生成 `dist/catwithyou.zip`
 
 ## 交互
 - 晃动手机：陀螺仪视差；双击屏幕：以当前姿势重新校准中心
